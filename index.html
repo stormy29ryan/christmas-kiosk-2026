@@ -487,7 +487,11 @@
     // Sync records from Google Sheets API
     async function syncFromGoogleSheets() {
       try {
-        const response = await fetch(`${SCRIPT_URL}?action=get`);
+        const response = await fetch(`${SCRIPT_URL}?action=get`, {
+          method: 'GET',
+          mode: 'cors',
+          redirect: 'follow'
+        });
         const data = await response.json();
         if (data.success && Array.isArray(data.records)) {
           registeredAttendees = data.records;
@@ -549,11 +553,12 @@
       }
 
       const ctx = canvasEl.getContext('2d');
-      canvasEl.width = webcamEl.videoWidth || 320;
-      canvasEl.height = webcamEl.videoHeight || 240;
-      ctx.drawImage(webcamEl, 0, 0, canvasEl.width, canvasEl.height);
+      canvasEl.width = 400;
+      canvasEl.height = 300;
+      ctx.drawImage(webcamEl, 0, 0, 400, 300);
 
-      capturedPhotoBase64 = canvasEl.toDataURL('image/jpeg', 0.85);
+      // Compressed JPEG so POST payload cleanly clears Google's 302 redirect
+      capturedPhotoBase64 = canvasEl.toDataURL('image/jpeg', 0.55);
 
       webcamEl.classList.add('hidden');
       canvasEl.classList.remove('hidden');
@@ -593,7 +598,7 @@
       ctx.fillStyle = '#ffd700';
       ctx.fillText('2026', 150, 200);
 
-      capturedPhotoBase64 = canvas.toDataURL('image/jpeg');
+      capturedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.6);
       canvasEl.getContext('2d').drawImage(canvas, 0, 0, canvasEl.width, canvasEl.height);
       
       webcamEl.classList.add('hidden');
@@ -662,6 +667,8 @@
       try {
         const response = await fetch(SCRIPT_URL, {
           method: 'POST',
+          mode: 'cors',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(registrationData)
         });
@@ -680,6 +687,7 @@
         finalizeRegistrationSuccess(registrationData);
 
       } catch (err) {
+        console.error('Fetch Error Details:', err);
         submitBtn.textContent = "REGISTER FOR RAFFLE";
         submitBtn.disabled = false;
         showCustomAlert("Cloud Save Error: " + err.message);
@@ -691,7 +699,11 @@
       if (!pwd) return;
 
       try {
-        const response = await fetch(`${SCRIPT_URL}?action=clear&password=${encodeURIComponent(pwd)}`);
+        const response = await fetch(`${SCRIPT_URL}?action=clear&password=${encodeURIComponent(pwd)}`, {
+          method: 'GET',
+          mode: 'cors',
+          redirect: 'follow'
+        });
         const res = await response.json();
 
         if (!res.success) {
