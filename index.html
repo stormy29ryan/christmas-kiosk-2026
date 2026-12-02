@@ -134,6 +134,11 @@
       text-shadow: 0 0 5px #fff, 0 0 10px var(--gold), 0 0 20px var(--gold), 0 0 40px var(--gold);
     }
 
+    .neon-text-blue {
+      color: #fff;
+      text-shadow: 0 0 5px #fff, 0 0 10px var(--electric-blue), 0 0 20px var(--electric-blue);
+    }
+
     .neon-input {
       background: rgba(10, 4, 20, 0.8);
       border: 2px solid rgba(0, 255, 255, 0.5);
@@ -294,11 +299,11 @@
       </div>
 
       <p class="text-center text-xs text-gray-400 font-synth mt-6">
-        <i class="fa-solid fa-shield-halved text-cyan-400"></i> Unique entry auto-checked per full name
+        <i class="fa-solid fa-shield-halved text-cyan-400"></i> Pre-assigned Table # & Random Raffle # (001–250)
       </p>
     </section>
 
-    <!-- RIGHT PANEL: CAMERA CAPTURE & RAFFLE NUMBER DISPLAY -->
+    <!-- RIGHT PANEL: CAMERA CAPTURE & RAFFLE/TABLE DISPLAY -->
     <section class="lg:col-span-6 flex flex-col gap-6">
       <div class="retro-box p-6 flex flex-col items-center justify-between flex-1">
         <div class="w-full flex items-center justify-between border-b border-cyan-500/40 pb-3 mb-4">
@@ -342,12 +347,22 @@
         </div>
       </div>
 
-      <div class="retro-box p-6 text-center flex flex-col justify-center items-center">
-        <h4 class="text-xs font-arcade text-yellow-400 tracking-widest uppercase mb-1">LATEST RAFFLE NUMBER</h4>
-        <div id="latestRaffleDisplay" class="text-5xl md:text-6xl font-black font-arcade neon-text-gold py-2">
-          #---
+      <!-- LATEST ASSIGNED RAFFLE & TABLE DISPLAY -->
+      <div class="retro-box p-6 text-center grid grid-cols-2 gap-4 items-center">
+        <div class="border-r border-cyan-500/30 pr-2">
+          <h4 class="text-[10px] md:text-xs font-arcade text-yellow-400 tracking-wider uppercase mb-1">RAFFLE NUMBER</h4>
+          <div id="latestRaffleDisplay" class="text-3xl md:text-5xl font-black font-arcade neon-text-gold py-2">
+            #---
+          </div>
+          <p class="text-[11px] text-cyan-300 font-synth">Range: #001 to #250</p>
         </div>
-        <p class="text-xs text-cyan-300 font-synth">Unique Range: #001 to #350</p>
+        <div class="pl-2">
+          <h4 class="text-[10px] md:text-xs font-arcade text-cyan-400 tracking-wider uppercase mb-1">TABLE ASSIGNMENT</h4>
+          <div id="latestTableDisplay" class="text-2xl md:text-4xl font-black font-arcade neon-text-blue py-2">
+            ---
+          </div>
+          <p class="text-[11px] text-pink-300 font-synth">From Seating Plan</p>
+        </div>
       </div>
     </section>
 
@@ -362,7 +377,7 @@
 
       <div id="certificateCard" class="bg-gradient-to-b from-purple-950 to-indigo-950 p-5 rounded-xl border-2 border-dashed border-yellow-400 shadow-inner my-4 text-center relative overflow-hidden">
         <div class="text-xs font-arcade text-pink-400 mb-1">MERRY CHRISTMAS 2026</div>
-        <h3 class="text-sm font-righteous text-cyan-300 uppercase tracking-wider">OFFICIAL RAFFLE TICKET</h3>
+        <h3 class="text-sm font-righteous text-cyan-300 uppercase tracking-wider">OFFICIAL RAFFLE & SEATING PASS</h3>
         
         <div class="w-20 h-20 mx-auto my-3 rounded-full border-2 border-yellow-400 overflow-hidden shadow-[0_0_10px_#ffd700]">
           <img id="certAttendeePhoto" src="" alt="Attendee" class="w-full h-full object-cover">
@@ -371,16 +386,22 @@
         <p id="certAttendeeName" class="text-base font-bold text-white font-righteous mb-1">ATTENDEE NAME</p>
         <p id="certAttendeeDept" class="text-xs text-cyan-200 font-synth mb-3">DEPARTMENT</p>
 
-        <div class="bg-black/60 py-2 px-4 rounded-lg border border-yellow-400/60 inline-block mb-2">
-          <span class="text-xs text-gray-300 font-synth block">RAFFLE NUMBER</span>
-          <span id="certRaffleNumber" class="text-3xl font-black font-arcade neon-text-gold">#127</span>
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <div class="bg-black/60 py-2 px-3 rounded-lg border border-yellow-400/60">
+            <span class="text-[10px] text-gray-300 font-synth block">RAFFLE #</span>
+            <span id="certRaffleNumber" class="text-2xl font-black font-arcade neon-text-gold">#127</span>
+          </div>
+          <div class="bg-black/60 py-2 px-3 rounded-lg border border-cyan-400/60">
+            <span class="text-[10px] text-gray-300 font-synth block">SEATING</span>
+            <span id="certTableNumber" class="text-lg font-black font-arcade neon-text-blue">Table 04</span>
+          </div>
         </div>
 
         <p class="text-xs font-righteous text-yellow-300 italic">✨ Good Luck for the Raffle! ✨</p>
       </div>
 
       <div class="text-xs font-synth text-green-400 font-bold mb-4 flex items-center justify-center gap-1">
-        <i class="fa-solid fa-circle-check"></i> Registration Saved Successfully
+        <i class="fa-solid fa-circle-check"></i> Registration & Table Saved Successfully
       </div>
 
       <div class="flex flex-col gap-2">
@@ -413,7 +434,7 @@
         </div>
         <div class="bg-purple-950/80 p-3 rounded-xl border border-cyan-500 text-center">
           <span class="text-xs text-gray-300 font-synth block">REMAINING SLOTS</span>
-          <span id="statRemaining" class="text-2xl font-arcade text-cyan-400 font-bold">350</span>
+          <span id="statRemaining" class="text-2xl font-arcade text-cyan-400 font-bold">250</span>
         </div>
         <div class="bg-purple-950/80 p-3 rounded-xl border border-yellow-500 text-center">
           <span class="text-xs text-gray-300 font-synth block">NUMBERS USED</span>
@@ -421,7 +442,7 @@
         </div>
         <div class="bg-purple-950/80 p-3 rounded-xl border border-green-500 text-center">
           <span class="text-xs text-gray-300 font-synth block">AVAILABLE</span>
-          <span id="statAvailable" class="text-2xl font-arcade text-green-400 font-bold">350</span>
+          <span id="statAvailable" class="text-2xl font-arcade text-green-400 font-bold">250</span>
         </div>
       </div>
 
@@ -440,12 +461,13 @@
         </button>
       </div>
 
-      <h4 class="text-xs font-arcade text-cyan-300 mb-2">RECENT REGISTRATIONS</h4>
+      <h4 class="text-xs font-arcade text-cyan-300 mb-2">RECENT REGISTRATIONS & TABLE SEATING</h4>
       <div class="overflow-x-auto rounded-lg border border-cyan-500/30">
         <table class="w-full text-left text-xs text-gray-200">
           <thead class="bg-purple-950/90 text-cyan-400 font-synth uppercase border-b border-cyan-500/30">
             <tr>
               <th class="p-2">Raffle #</th>
+              <th class="p-2">Table</th>
               <th class="p-2">Name</th>
               <th class="p-2">Dept</th>
               <th class="p-2">Time</th>
@@ -453,7 +475,7 @@
           </thead>
           <tbody id="adminTableBody" class="divide-y divide-gray-800">
             <tr>
-              <td colspan="4" class="p-4 text-center text-gray-500 font-synth">No registrations yet in session.</td>
+              <td colspan="5" class="p-4 text-center text-gray-500 font-synth">No registrations yet in session.</td>
             </tr>
           </tbody>
         </table>
@@ -462,14 +484,14 @@
   </div>
 
   <footer class="max-w-6xl mx-auto w-full text-center text-xs text-gray-400 font-synth mt-8 relative z-10 border-t border-cyan-900/40 pt-4">
-    <p>🎄 Christmas Party 2026 Kiosk System • GitHub Pages + Google Sheets 🎄</p>
+    <p>🎄 Christmas Party 2026 Kiosk System • Max 250 Guests • GitHub Pages + Google Sheets 🎄</p>
   </footer>
 
   <script>
     // Your New Gmail Google Apps Script Web App URL
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxoW6Q3uBkgKE1Q5T3gPUrF4f5mvnm6OsS3En-5N8xIdP3n2AnsyhKRJJIN8QMIfhCN/exec';
 
-    const MAX_SLOTS = 350;
+    const MAX_SLOTS = 250;
     let registeredAttendees = [];
     let capturedPhotoBase64 = null;
     let videoStream = null;
@@ -616,6 +638,8 @@
       lastRegisteredItem = registrationData;
 
       document.getElementById('latestRaffleDisplay').textContent = '#' + registrationData.raffleNo;
+      document.getElementById('latestTableDisplay').textContent = registrationData.tableNo;
+
       launchConfetti();
       showSuccessModal(registrationData);
       updateAdminStats();
@@ -653,6 +677,7 @@
       const registrationData = {
         timestamp: new Date().toLocaleString(),
         raffleNo: '',
+        tableNo: '',
         firstName: firstName,
         lastName: lastName,
         department: department,
@@ -684,6 +709,7 @@
         }
 
         registrationData.raffleNo = res.raffleNo;
+        registrationData.tableNo = res.tableNo || 'Walk-In';
         finalizeRegistrationSuccess(registrationData);
 
       } catch (err) {
@@ -714,6 +740,7 @@
         registeredAttendees = [];
         lastRegisteredItem = null;
         document.getElementById('latestRaffleDisplay').textContent = '#---';
+        document.getElementById('latestTableDisplay').textContent = '---';
         updateAdminStats();
         showCustomAlert("All test data and photos cleared!");
       } catch (err) {
@@ -743,12 +770,14 @@
       document.getElementById('certAttendeeName').textContent = `${data.firstName} ${data.lastName}`;
       document.getElementById('certAttendeeDept').textContent = `${data.department} • ${data.businessUnit}`;
       document.getElementById('certRaffleNumber').textContent = '#' + data.raffleNo;
+      document.getElementById('certTableNumber').textContent = data.tableNo;
       document.getElementById('successModal').classList.remove('hidden');
     }
 
     function closeSuccessModal() {
       document.getElementById('successModal').classList.add('hidden');
       document.getElementById('latestRaffleDisplay').textContent = '#---';
+      document.getElementById('latestTableDisplay').textContent = '---';
     }
 
     function downloadConfirmationCard() {
@@ -781,7 +810,7 @@
 
         ctx.fillStyle = '#ffd700';
         ctx.font = 'bold 16px Righteous';
-        ctx.fillText('OFFICIAL REGISTRATION TICKET', 300, 90);
+        ctx.fillText('OFFICIAL RAFFLE & SEATING PASS', 300, 90);
 
         ctx.save();
         ctx.beginPath();
@@ -800,21 +829,41 @@
         ctx.textAlign = 'left';
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 24px Righteous';
-        ctx.fillText(`${lastRegisteredItem.firstName} ${lastRegisteredItem.lastName}`, 240, 160);
+        ctx.fillText(`${lastRegisteredItem.firstName} ${lastRegisteredItem.lastName}`, 240, 155);
 
         ctx.fillStyle = '#00ffff';
         ctx.font = '16px Righteous';
-        ctx.fillText(`${lastRegisteredItem.department} - ${lastRegisteredItem.businessUnit}`, 240, 190);
+        ctx.fillText(`${lastRegisteredItem.department} - ${lastRegisteredItem.businessUnit}`, 240, 182);
 
+        // Raffle Box
         ctx.fillStyle = '#000000';
-        ctx.fillRect(240, 210, 200, 70);
+        ctx.fillRect(240, 200, 150, 75);
         ctx.strokeStyle = '#ffd700';
-        ctx.strokeRect(240, 210, 200, 70);
+        ctx.strokeRect(240, 200, 150, 75);
+
+        ctx.fillStyle = '#aaaaaa';
+        ctx.font = 'bold 11px Orbitron';
+        ctx.textAlign = 'center';
+        ctx.fillText('RAFFLE NO.', 315, 220);
 
         ctx.fillStyle = '#ffd700';
-        ctx.font = 'bold 36px Orbitron';
+        ctx.font = 'bold 30px Orbitron';
+        ctx.fillText(`#${lastRegisteredItem.raffleNo}`, 315, 258);
+
+        // Table Box
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(405, 200, 150, 75);
+        ctx.strokeStyle = '#00ffff';
+        ctx.strokeRect(405, 200, 150, 75);
+
+        ctx.fillStyle = '#aaaaaa';
+        ctx.font = 'bold 11px Orbitron';
         ctx.textAlign = 'center';
-        ctx.fillText(`#${lastRegisteredItem.raffleNo}`, 340, 258);
+        ctx.fillText('SEATING', 480, 220);
+
+        ctx.fillStyle = '#00ffff';
+        ctx.font = 'bold 22px Orbitron';
+        ctx.fillText(`${lastRegisteredItem.tableNo}`, 480, 256);
 
         ctx.textAlign = 'center';
         ctx.fillStyle = '#00ff00';
@@ -822,7 +871,7 @@
         ctx.fillText('✨ Thank You For Registering - Good Luck! ✨', 300, 340);
 
         const link = document.createElement('a');
-        link.download = `ChristmasParty2026_Raffle_${lastRegisteredItem.raffleNo}.png`;
+        link.download = `ChristmasParty2026_Raffle_${lastRegisteredItem.raffleNo}_${lastRegisteredItem.tableNo.replace(/\s+/g, '')}.png`;
         link.href = certCanvas.toDataURL('image/png');
         link.click();
       };
@@ -842,7 +891,7 @@
 
     function updateAdminStats() {
       const registeredCount = registeredAttendees.length;
-      const remainingCount = MAX_SLOTS - registeredCount;
+      const remainingCount = Math.max(0, MAX_SLOTS - registeredCount);
 
       document.getElementById('statRegistered').textContent = registeredCount;
       document.getElementById('statRemaining').textContent = remainingCount;
@@ -851,13 +900,14 @@
 
       const tbody = document.getElementById('adminTableBody');
       if (registeredAttendees.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-gray-500 font-synth">No registrations yet in session.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-500 font-synth">No registrations yet in session.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = registeredAttendees.slice().reverse().map(item => `
         <tr class="hover:bg-purple-900/40">
           <td class="p-2 font-arcade text-yellow-400">#${item.raffleNo}</td>
+          <td class="p-2 font-synth text-pink-400 font-bold">${item.tableNo || 'Walk-In'}</td>
           <td class="p-2 font-bold">${item.firstName} ${item.lastName}</td>
           <td class="p-2 text-cyan-300">${item.department}</td>
           <td class="p-2 text-gray-400 text-[10px]">${item.timestamp}</td>
@@ -871,9 +921,9 @@
         return;
       }
 
-      let content = "Raffle No,First Name,Last Name,Department,Business Unit,Address,Timestamp\n";
+      let content = "Raffle No,Table No,First Name,Last Name,Department,Business Unit,Address,Timestamp\n";
       registeredAttendees.forEach(item => {
-        content += `"${item.raffleNo}","${item.firstName}","${item.lastName}","${item.department}","${item.businessUnit}","${item.address}","${item.timestamp}"\n`;
+        content += `"${item.raffleNo}","${item.tableNo || 'Walk-In'}","${item.firstName}","${item.lastName}","${item.department}","${item.businessUnit}","${item.address}","${item.timestamp}"\n`;
       });
 
       const mimeType = type === 'csv' ? 'text/csv' : 'application/vnd.ms-excel';
@@ -896,7 +946,7 @@
       let html = `
         <html>
         <head>
-          <title>Christmas Party 2026 Attendance List</title>
+          <title>Christmas Party 2026 Attendance & Seating List</title>
           <style>
             body { font-family: Arial, sans-serif; padding: 20px; }
             h2 { color: #d80077; }
@@ -906,12 +956,13 @@
           </style>
         </head>
         <body>
-          <h2>Christmas Party 2026 - Official Attendance & Raffle List</h2>
+          <h2>Christmas Party 2026 - Official Attendance, Raffle & Table List</h2>
           <p>Total Registered: ${registeredAttendees.length} / ${MAX_SLOTS}</p>
           <table>
             <thead>
               <tr>
                 <th>Raffle #</th>
+                <th>Table #</th>
                 <th>Full Name</th>
                 <th>Department</th>
                 <th>Business Unit</th>
@@ -926,6 +977,7 @@
         html += `
           <tr>
             <td><strong>#${item.raffleNo}</strong></td>
+            <td><strong>${item.tableNo || 'Walk-In'}</strong></td>
             <td>${item.firstName} ${item.lastName}</td>
             <td>${item.department}</td>
             <td>${item.businessUnit}</td>
