@@ -536,12 +536,18 @@
     }
 
     function cleanNameStr(str) {
-      return String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+      return String(str || '').replace(/[^a-zA-Z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function sanitizeInput(el) {
+      // Automatically omit special characters as user types
+      el.value = el.value.replace(/[^a-zA-Z0-9\s]/g, '');
+      checkLiveTableAssignment();
     }
 
     function checkLiveTableAssignment() {
-      const fInput = cleanNameStr(document.getElementById('firstName').value);
-      const lInput = cleanNameStr(document.getElementById('lastName').value);
+      const fInput = cleanNameStr(document.getElementById('firstName').value).toLowerCase();
+      const lInput = cleanNameStr(document.getElementById('lastName').value).toLowerCase();
       const previewBox = document.getElementById('liveTablePreview');
       const previewVal = document.getElementById('liveTableValue');
       const rightTableDisplay = document.getElementById('latestTableDisplay');
@@ -553,8 +559,8 @@
 
       let matchedTable = 'Walk-In';
       for (let i = 0; i < seatingPlanList.length; i++) {
-        const pFirst = cleanNameStr(seatingPlanList[i].firstName);
-        const pLast = cleanNameStr(seatingPlanList[i].lastName);
+        const pFirst = cleanNameStr(seatingPlanList[i].firstName).toLowerCase();
+        const pLast = cleanNameStr(seatingPlanList[i].lastName).toLowerCase();
         const isFirstMatch = (pFirst === fInput || pFirst.startsWith(fInput + ' ') || fInput.startsWith(pFirst + ' '));
         if (isFirstMatch && pLast === lInput) {
           matchedTable = seatingPlanList[i].tableNo;
@@ -567,8 +573,8 @@
       rightTableDisplay.textContent = matchedTable;
     }
 
-    document.getElementById('firstName').addEventListener('input', checkLiveTableAssignment);
-    document.getElementById('lastName').addEventListener('input', checkLiveTableAssignment);
+    document.getElementById('firstName').addEventListener('input', function() { sanitizeInput(this); });
+    document.getElementById('lastName').addEventListener('input', function() { sanitizeInput(this); });
 
     window.addEventListener('load', () => {
       createSnowflakes();
@@ -699,11 +705,11 @@
     async function handleFormSubmit(e) {
       e.preventDefault();
 
-      const firstName = document.getElementById('firstName').value.trim();
-      const lastName = document.getElementById('lastName').value.trim();
-      const department = document.getElementById('department').value.trim();
-      const businessUnit = document.getElementById('businessUnit').value.trim();
-      const address = document.getElementById('address').value.trim();
+      const firstName = cleanNameStr(document.getElementById('firstName').value);
+      const lastName = cleanNameStr(document.getElementById('lastName').value);
+      const department = cleanNameStr(document.getElementById('department').value);
+      const businessUnit = cleanNameStr(document.getElementById('businessUnit').value);
+      const address = cleanNameStr(document.getElementById('address').value);
 
       if (!capturedPhotoBase64) {
         showCustomAlert("Please capture an attendee photo before registering!");
@@ -711,8 +717,8 @@
       }
 
       const isDuplicate = registeredAttendees.some(
-        a => a.firstName.toLowerCase() === firstName.toLowerCase() &&
-             a.lastName.toLowerCase() === lastName.toLowerCase()
+        a => cleanNameStr(a.firstName).toLowerCase() === firstName.toLowerCase() &&
+             cleanNameStr(a.lastName).toLowerCase() === lastName.toLowerCase()
       );
 
       if (isDuplicate) {
