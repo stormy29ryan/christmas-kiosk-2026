@@ -407,7 +407,7 @@
       </div>
 
       <div class="text-xs font-synth text-green-400 font-bold mb-4 flex items-center justify-center gap-1">
-        <i class="fa-solid fa-circle-check"></i> Registration & Table Saved Successfully
+        <i class="fa-solid fa-circle-check"></i> Official Pass Saved to Google Drive
       </div>
 
       <div class="flex flex-col gap-2">
@@ -631,7 +631,7 @@
       canvasEl.height = 300;
       ctx.drawImage(webcamEl, 0, 0, 400, 300);
 
-      capturedPhotoBase64 = canvasEl.toDataURL('image/jpeg', 0.55);
+      capturedPhotoBase64 = canvasEl.toDataURL('image/jpeg', 0.65);
 
       webcamEl.classList.add('hidden');
       canvasEl.classList.remove('hidden');
@@ -671,7 +671,7 @@
       ctx.fillStyle = '#ffd700';
       ctx.fillText('2026', 150, 200);
 
-      capturedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.6);
+      capturedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.65);
       canvasEl.getContext('2d').drawImage(canvas, 0, 0, canvasEl.width, canvasEl.height);
       
       webcamEl.classList.add('hidden');
@@ -682,6 +682,122 @@
 
       submitBtn.disabled = false;
       photoWarning.innerHTML = '<i class="fa-solid fa-circle-check text-lg text-green-400"></i> Avatar photo set! Ready to submit.';
+    }
+
+    // Build the Official Raffle & Seating Pass card image
+    function buildOfficialPassCanvas(item, callback) {
+      const certCanvas = document.createElement('canvas');
+      certCanvas.width = 600;
+      certCanvas.height = 460;
+      const ctx = certCanvas.getContext('2d');
+
+      const attendeeImg = new Image();
+      attendeeImg.onload = function() {
+        // Dark purple/indigo background
+        const grad = ctx.createLinearGradient(0, 0, 0, 460);
+        grad.addColorStop(0, '#1e0b36');
+        grad.addColorStop(1, '#120624');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 600, 460);
+
+        // Dashed gold border matching the Official Pass card
+        ctx.save();
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 6]);
+        ctx.strokeRect(12, 12, 576, 436);
+        ctx.restore();
+
+        // Header text
+        ctx.fillStyle = '#ff33aa';
+        ctx.font = 'bold 18px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('MERRY CHRISTMAS 2026', 300, 52);
+
+        ctx.fillStyle = '#4deeea';
+        ctx.font = 'bold 20px Righteous, sans-serif';
+        ctx.fillText('OFFICIAL RAFFLE & SEATING PASS', 300, 84);
+
+        // Circular attendee photo with gold glow ring
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(300, 165, 55, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(attendeeImg, 245, 110, 110, 110);
+        ctx.restore();
+
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(300, 165, 55, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Guest Name & Dept
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 24px Righteous, sans-serif';
+        ctx.fillText(`${item.firstName} ${item.lastName}`, 300, 255);
+
+        ctx.fillStyle = '#7fdbff';
+        ctx.font = '15px Orbitron, sans-serif';
+        ctx.fillText(`${item.department} • ${item.businessUnit}`, 300, 280);
+
+        // Left Box: RAFFLE #
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.fillRect(36, 302, 254, 88);
+        ctx.strokeStyle = 'rgba(255, 215, 0, 0.7)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(36, 302, 254, 88);
+
+        ctx.fillStyle = '#cccccc';
+        ctx.font = 'bold 12px Orbitron, sans-serif';
+        ctx.fillText('RAFFLE #', 163, 326);
+
+        ctx.fillStyle = '#ffd700';
+        ctx.font = 'bold 34px Orbitron, sans-serif';
+        ctx.fillText(`#${item.raffleNo}`, 163, 370);
+
+        // Right Box: SEATING
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+        ctx.fillRect(310, 302, 254, 88);
+        ctx.strokeStyle = 'rgba(0, 255, 255, 0.7)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(310, 302, 254, 88);
+
+        ctx.fillStyle = '#cccccc';
+        ctx.font = 'bold 12px Orbitron, sans-serif';
+        ctx.fillText('SEATING', 437, 326);
+
+        ctx.fillStyle = '#00ffff';
+        ctx.font = 'bold 26px Orbitron, sans-serif';
+        ctx.fillText(`${item.tableNo}`, 437, 368);
+
+        // Footer tagline
+        ctx.fillStyle = '#ffe066';
+        ctx.font = 'italic 16px Righteous, sans-serif';
+        ctx.fillText('✨ Good Luck for the Raffle! ✨', 300, 426);
+
+        callback(certCanvas);
+      };
+      attendeeImg.src = item.photoData;
+    }
+
+    // Upload the finished Official Raffle & Seating Pass card to Google Drive
+    function uploadPassToGoogleDrive(item, certCanvas) {
+      const cardJpegBase64 = certCanvas.toDataURL('image/jpeg', 0.75);
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'cors',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'uploadCard',
+          raffleNo: item.raffleNo,
+          firstName: item.firstName,
+          lastName: item.lastName,
+          cardImageData: cardJpegBase64
+        })
+      }).catch(err => console.warn('Pass upload warning:', err));
     }
 
     function finalizeRegistrationSuccess(registrationData) {
@@ -695,7 +811,15 @@
       showSuccessModal(registrationData);
       updateAdminStats();
 
-      setTimeout(() => downloadConfirmationCard(), 800);
+      // Render the Official Raffle & Seating Pass card, save it to Google Drive, and download it
+      buildOfficialPassCanvas(registrationData, function(certCanvas) {
+        uploadPassToGoogleDrive(registrationData, certCanvas);
+
+        const link = document.createElement('a');
+        link.download = `ChristmasParty2026_Pass_${registrationData.raffleNo}_${registrationData.tableNo.replace(/\s+/g, '')}.png`;
+        link.href = certCanvas.toDataURL('image/png');
+        link.click();
+      });
 
       document.getElementById('registrationForm').reset();
       document.getElementById('liveTablePreview').classList.add('hidden');
@@ -742,12 +866,15 @@
       submitBtn.textContent = "SAVING TO CLOUD...";
 
       try {
+        // Send details first to assign unique Raffle # and Table # (raw webcam image is not uploaded)
+        const payloadToServer = { ...registrationData, photoData: '' };
+
         const response = await fetch(SCRIPT_URL, {
           method: 'POST',
           mode: 'cors',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(registrationData)
+          body: JSON.stringify(payloadToServer)
         });
         const res = await response.json();
 
@@ -773,7 +900,7 @@
     }
 
     async function confirmClearAllData() {
-      const pwd = prompt("Enter Admin Password (2026) to permanently clear ALL registrations and photos:");
+      const pwd = prompt("Enter Admin Password (2026) to permanently clear ALL registrations and passes:");
       if (!pwd) return;
 
       try {
@@ -794,7 +921,7 @@
         document.getElementById('latestRaffleDisplay').textContent = '#---';
         document.getElementById('latestTableDisplay').textContent = '---';
         updateAdminStats();
-        showCustomAlert("All test data and photos cleared!");
+        showCustomAlert("All test data and passes cleared!");
       } catch (err) {
         showCustomAlert("Clear Error: " + err.message);
       }
@@ -834,100 +961,12 @@
 
     function downloadConfirmationCard() {
       if (!lastRegisteredItem) return;
-
-      const certCanvas = document.createElement('canvas');
-      certCanvas.width = 600;
-      certCanvas.height = 400;
-      const ctx = certCanvas.getContext('2d');
-
-      const attendeeImg = new Image();
-      attendeeImg.onload = function() {
-        const grad = ctx.createLinearGradient(0, 0, 0, 400);
-        grad.addColorStop(0, '#160a29');
-        grad.addColorStop(1, '#0a0410');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 600, 400);
-
-        ctx.strokeStyle = '#00ffff';
-        ctx.lineWidth = 6;
-        ctx.strokeRect(15, 15, 570, 370);
-        ctx.strokeStyle = '#ff0099';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(22, 22, 556, 356);
-
-        ctx.fillStyle = '#ff0099';
-        ctx.font = 'bold 20px Orbitron';
-        ctx.textAlign = 'center';
-        ctx.fillText('CHRISTMAS PARTY 2026', 300, 60);
-
-        ctx.fillStyle = '#ffd700';
-        ctx.font = 'bold 16px Righteous';
-        ctx.fillText('OFFICIAL RAFFLE & SEATING PASS', 300, 90);
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(140, 200, 70, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(attendeeImg, 70, 130, 140, 140); 
-        ctx.restore();
-
-        ctx.strokeStyle = '#ffd700';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(140, 200, 70, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 24px Righteous';
-        ctx.fillText(`${lastRegisteredItem.firstName} ${lastRegisteredItem.lastName}`, 240, 155);
-
-        ctx.fillStyle = '#00ffff';
-        ctx.font = '16px Righteous';
-        ctx.fillText(`${lastRegisteredItem.department} - ${lastRegisteredItem.businessUnit}`, 240, 182);
-
-        // Raffle Box
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(240, 200, 150, 75);
-        ctx.strokeStyle = '#ffd700';
-        ctx.strokeRect(240, 200, 150, 75);
-
-        ctx.fillStyle = '#aaaaaa';
-        ctx.font = 'bold 11px Orbitron';
-        ctx.textAlign = 'center';
-        ctx.fillText('RAFFLE NO.', 315, 220);
-
-        ctx.fillStyle = '#ffd700';
-        ctx.font = 'bold 30px Orbitron';
-        ctx.fillText(`#${lastRegisteredItem.raffleNo}`, 315, 258);
-
-        // Table Box
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(405, 200, 150, 75);
-        ctx.strokeStyle = '#00ffff';
-        ctx.strokeRect(405, 200, 150, 75);
-
-        ctx.fillStyle = '#aaaaaa';
-        ctx.font = 'bold 11px Orbitron';
-        ctx.textAlign = 'center';
-        ctx.fillText('SEATING', 480, 220);
-
-        ctx.fillStyle = '#00ffff';
-        ctx.font = 'bold 22px Orbitron';
-        ctx.fillText(`${lastRegisteredItem.tableNo}`, 480, 256);
-
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#00ff00';
-        ctx.font = 'bold 16px Righteous';
-        ctx.fillText('✨ Thank You For Registering - Good Luck! ✨', 300, 340);
-
+      buildOfficialPassCanvas(lastRegisteredItem, function(certCanvas) {
         const link = document.createElement('a');
-        link.download = `ChristmasParty2026_Raffle_${lastRegisteredItem.raffleNo}_${lastRegisteredItem.tableNo.replace(/\s+/g, '')}.png`;
+        link.download = `ChristmasParty2026_Pass_${lastRegisteredItem.raffleNo}_${lastRegisteredItem.tableNo.replace(/\s+/g, '')}.png`;
         link.href = certCanvas.toDataURL('image/png');
         link.click();
-      };
-      attendeeImg.src = lastRegisteredItem.photoData;
+      });
     }
 
     function toggleAdminModal(show) {
