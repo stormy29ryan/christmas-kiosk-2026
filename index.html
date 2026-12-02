@@ -424,13 +424,21 @@
   <!-- ADMIN DASHBOARD MODAL -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 modal-backdrop">
     <div class="retro-box max-w-2xl w-full p-6 relative border-2 border-yellow-400 shadow-[0_0_30px_rgba(255,215,0,0.4)] max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-yellow-400/40 pb-3 mb-4">
-        <h3 class="text-lg font-arcade text-yellow-400 flex items-center gap-2">
-          <i class="fa-solid fa-toolbox"></i> ADMIN DASHBOARD
-        </h3>
-        <button onclick="toggleAdminModal(false)" class="text-gray-400 hover:text-white font-bold text-xl">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+      <div class="flex items-center justify-between border-b border-yellow-400/40 pb-3 mb-4 gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 class="text-base sm:text-lg font-arcade text-yellow-400 flex items-center gap-2">
+            <i class="fa-solid fa-toolbox"></i> ADMIN DASHBOARD
+          </h3>
+          <span id="liveSyncBadge" class="text-[10px] font-arcade text-green-400 animate-pulse">● LIVE (AUTO-REFRESH)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="syncFromGoogleSheets()" class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/40 border border-cyan-400 text-cyan-300 font-synth text-[11px] transition">
+            <i class="fa-solid fa-rotate"></i> REFRESH
+          </button>
+          <button onclick="toggleAdminModal(false)" class="text-gray-400 hover:text-white font-bold text-xl">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
@@ -503,6 +511,8 @@
     let capturedPhotoBase64 = null;
     let videoStream = null;
     let lastRegisteredItem = null;
+    let adminPollTimer = null;
+    let isSyncing = false;
 
     const webcamEl = document.getElementById('webcam');
     const canvasEl = document.getElementById('photoCanvas');
@@ -513,8 +523,13 @@
     const cameraFallback = document.getElementById('cameraFallback');
     const photoWarning = document.getElementById('photoWarning');
 
-    // Sync records and SeatingPlan from Google Sheets API
+    // Sync records and SeatingPlan from Google Sheets API (with overlap lock)
     async function syncFromGoogleSheets() {
+      if (isSyncing) return;
+      isSyncing = true;
+      const badge = document.getElementById('liveSyncBadge');
+      if (badge) badge.textContent = '● SYNCING...';
+
       try {
         const response = await fetch(`${SCRIPT_URL}?action=get`, {
           method: 'GET',
@@ -530,8 +545,12 @@
           seatingPlanList = data.seatingPlan;
           checkLiveTableAssignment();
         }
+        if (badge) badge.textContent = '● LIVE (AUTO-REFRESH)';
       } catch (err) {
         console.warn('Sync error:', err);
+        if (badge) badge.textContent = '● RETRYING...';
+      } finally {
+        isSyncing = false;
       }
     }
 
@@ -684,108 +703,104 @@
       photoWarning.innerHTML = '<i class="fa-solid fa-circle-check text-lg text-green-400"></i> Avatar photo set! Ready to submit.';
     }
 
-    // Build the Official Raffle & Seating Pass card image
-    function buildOfficialPassCanvas(item, callback) {
-      const certCanvas = document.createElement('canvas');
-      certCanvas.width = 600;
-      certCanvas.height = 460;
-      const ctx = certCanvas.getContext('2d');
+    // Build the Official Raffle & Seating Pass card image (Promise-based for mobile reliability)
+    function buildOfficialPassCanvas(item) {
+      return new Promise((resolve) => {
+        const certCanvas = document.createElement('canvas');
+        certCanvas.width = 500;
+        certCanvas.height = 385;
+        const ctx = certCanvas.getContext('2d');
 
-      const attendeeImg = new Image();
-      attendeeImg.onload = function() {
-        // Dark purple/indigo background
-        const grad = ctx.createLinearGradient(0, 0, 0, 460);
-        grad.addColorStop(0, '#1e0b36');
-        grad.addColorStop(1, '#120624');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 600, 460);
+        const attendeeImg = new Image();
+        attendeeImg.onload = function() {
+          const grad = ctx.createLinearGradient(0, 0, 0, 385);
+          grad.addColorStop(0, '#1e0b36');
+          grad.addColorStop(1, '#120624');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 500, 385);
 
-        // Dashed gold border matching the Official Pass card
-        ctx.save();
-        ctx.strokeStyle = '#ffd700';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([10, 6]);
-        ctx.strokeRect(12, 12, 576, 436);
-        ctx.restore();
+          ctx.save();
+          ctx.strokeStyle = '#ffd700';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 5]);
+          ctx.strokeRect(10, 10, 480, 365);
+          ctx.restore();
 
-        // Header text
-        ctx.fillStyle = '#ff33aa';
-        ctx.font = 'bold 18px Orbitron, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('MERRY CHRISTMAS 2026', 300, 52);
+          ctx.fillStyle = '#ff33aa';
+          ctx.font = 'bold 16px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('MERRY CHRISTMAS 2026', 250, 44);
 
-        ctx.fillStyle = '#4deeea';
-        ctx.font = 'bold 20px Righteous, sans-serif';
-        ctx.fillText('OFFICIAL RAFFLE & SEATING PASS', 300, 84);
+          ctx.fillStyle = '#4deeea';
+          ctx.font = 'bold 17px Righteous, sans-serif';
+          ctx.fillText('OFFICIAL RAFFLE & SEATING PASS', 250, 70);
 
-        // Circular attendee photo with gold glow ring
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(300, 165, 55, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(attendeeImg, 245, 110, 110, 110);
-        ctx.restore();
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(250, 138, 46, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(attendeeImg, 204, 92, 92, 92);
+          ctx.restore();
 
-        ctx.strokeStyle = '#ffd700';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(300, 165, 55, 0, Math.PI * 2);
-        ctx.stroke();
+          ctx.strokeStyle = '#ffd700';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(250, 138, 46, 0, Math.PI * 2);
+          ctx.stroke();
 
-        // Guest Name & Dept
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 24px Righteous, sans-serif';
-        ctx.fillText(`${item.firstName} ${item.lastName}`, 300, 255);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 20px Righteous, sans-serif';
+          ctx.fillText(`${item.firstName} ${item.lastName}`, 250, 212);
 
-        ctx.fillStyle = '#7fdbff';
-        ctx.font = '15px Orbitron, sans-serif';
-        ctx.fillText(`${item.department} • ${item.businessUnit}`, 300, 280);
+          ctx.fillStyle = '#7fdbff';
+          ctx.font = '13px Orbitron, sans-serif';
+          ctx.fillText(`${item.department} • ${item.businessUnit}`, 250, 234);
 
-        // Left Box: RAFFLE #
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-        ctx.fillRect(36, 302, 254, 88);
-        ctx.strokeStyle = 'rgba(255, 215, 0, 0.7)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(36, 302, 254, 88);
+          // Left Box: RAFFLE #
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+          ctx.fillRect(28, 252, 212, 74);
+          ctx.strokeStyle = 'rgba(255, 215, 0, 0.7)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(28, 252, 212, 74);
 
-        ctx.fillStyle = '#cccccc';
-        ctx.font = 'bold 12px Orbitron, sans-serif';
-        ctx.fillText('RAFFLE #', 163, 326);
+          ctx.fillStyle = '#cccccc';
+          ctx.font = 'bold 11px Orbitron, sans-serif';
+          ctx.fillText('RAFFLE #', 134, 273);
 
-        ctx.fillStyle = '#ffd700';
-        ctx.font = 'bold 34px Orbitron, sans-serif';
-        ctx.fillText(`#${item.raffleNo}`, 163, 370);
+          ctx.fillStyle = '#ffd700';
+          ctx.font = 'bold 28px Orbitron, sans-serif';
+          ctx.fillText(`#${item.raffleNo}`, 134, 310);
 
-        // Right Box: SEATING
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-        ctx.fillRect(310, 302, 254, 88);
-        ctx.strokeStyle = 'rgba(0, 255, 255, 0.7)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(310, 302, 254, 88);
+          // Right Box: SEATING
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+          ctx.fillRect(260, 252, 212, 74);
+          ctx.strokeStyle = 'rgba(0, 255, 255, 0.7)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(260, 252, 212, 74);
 
-        ctx.fillStyle = '#cccccc';
-        ctx.font = 'bold 12px Orbitron, sans-serif';
-        ctx.fillText('SEATING', 437, 326);
+          ctx.fillStyle = '#cccccc';
+          ctx.font = 'bold 11px Orbitron, sans-serif';
+          ctx.fillText('SEATING', 366, 273);
 
-        ctx.fillStyle = '#00ffff';
-        ctx.font = 'bold 26px Orbitron, sans-serif';
-        ctx.fillText(`${item.tableNo}`, 437, 368);
+          ctx.fillStyle = '#00ffff';
+          ctx.font = 'bold 22px Orbitron, sans-serif';
+          ctx.fillText(`${item.tableNo}`, 366, 308);
 
-        // Footer tagline
-        ctx.fillStyle = '#ffe066';
-        ctx.font = 'italic 16px Righteous, sans-serif';
-        ctx.fillText('✨ Good Luck for the Raffle! ✨', 300, 426);
+          ctx.fillStyle = '#ffe066';
+          ctx.font = 'italic 14px Righteous, sans-serif';
+          ctx.fillText('✨ Good Luck for the Raffle! ✨', 250, 356);
 
-        callback(certCanvas);
-      };
-      attendeeImg.src = item.photoData;
+          resolve(certCanvas);
+        };
+        attendeeImg.src = item.photoData;
+      });
     }
 
-    // Upload the finished Official Raffle & Seating Pass card to Google Drive
-    function uploadPassToGoogleDrive(item, certCanvas) {
-      const cardJpegBase64 = certCanvas.toDataURL('image/jpeg', 0.75);
-      fetch(SCRIPT_URL, {
+    // Await upload completion BEFORE downloading or resetting form so mobile Safari/Chrome doesn't abort it
+    async function uploadPassToGoogleDrive(item, certCanvas) {
+      const cardJpegBase64 = certCanvas.toDataURL('image/jpeg', 0.6);
+      const response = await fetch(SCRIPT_URL, {
         method: 'POST',
         mode: 'cors',
         redirect: 'follow',
@@ -797,33 +812,8 @@
           lastName: item.lastName,
           cardImageData: cardJpegBase64
         })
-      }).catch(err => console.warn('Pass upload warning:', err));
-    }
-
-    function finalizeRegistrationSuccess(registrationData) {
-      registeredAttendees.push(registrationData);
-      lastRegisteredItem = registrationData;
-
-      document.getElementById('latestRaffleDisplay').textContent = '#' + registrationData.raffleNo;
-      document.getElementById('latestTableDisplay').textContent = registrationData.tableNo;
-
-      launchConfetti();
-      showSuccessModal(registrationData);
-      updateAdminStats();
-
-      // Render the Official Raffle & Seating Pass card, save it to Google Drive, and download it
-      buildOfficialPassCanvas(registrationData, function(certCanvas) {
-        uploadPassToGoogleDrive(registrationData, certCanvas);
-
-        const link = document.createElement('a');
-        link.download = `ChristmasParty2026_Pass_${registrationData.raffleNo}_${registrationData.tableNo.replace(/\s+/g, '')}.png`;
-        link.href = certCanvas.toDataURL('image/png');
-        link.click();
       });
-
-      document.getElementById('registrationForm').reset();
-      document.getElementById('liveTablePreview').classList.add('hidden');
-      retakePhoto();
+      return await response.json();
     }
 
     async function handleFormSubmit(e) {
@@ -863,7 +853,7 @@
       };
 
       submitBtn.disabled = true;
-      submitBtn.textContent = "SAVING TO CLOUD...";
+      submitBtn.textContent = "1/2 ASSIGNING RAFFLE...";
 
       try {
         // Send details first to assign unique Raffle # and Table # (raw webcam image is not uploaded)
@@ -878,9 +868,8 @@
         });
         const res = await response.json();
 
-        submitBtn.textContent = "REGISTER FOR RAFFLE";
-
         if (!res.success) {
+          submitBtn.textContent = "REGISTER FOR RAFFLE";
           showCustomAlert(res.message);
           submitBtn.disabled = false;
           syncFromGoogleSheets();
@@ -889,7 +878,36 @@
 
         registrationData.raffleNo = res.raffleNo;
         registrationData.tableNo = res.tableNo || 'Walk-In';
-        finalizeRegistrationSuccess(registrationData);
+
+        // Build Official Pass and AWAIT Drive upload while mobile browser tab is still active
+        submitBtn.textContent = "2/2 SAVING PASS TO DRIVE...";
+        const certCanvas = await buildOfficialPassCanvas(registrationData);
+        const uploadRes = await uploadPassToGoogleDrive(registrationData, certCanvas);
+        if (uploadRes && uploadRes.photoUrl) {
+          registrationData.photoUrl = uploadRes.photoUrl;
+        }
+
+        submitBtn.textContent = "REGISTER FOR RAFFLE";
+
+        registeredAttendees.push(registrationData);
+        lastRegisteredItem = registrationData;
+
+        document.getElementById('latestRaffleDisplay').textContent = '#' + registrationData.raffleNo;
+        document.getElementById('latestTableDisplay').textContent = registrationData.tableNo;
+
+        launchConfetti();
+        showSuccessModal(registrationData);
+        updateAdminStats();
+
+        // Trigger local download AFTER cloud save has succeeded
+        const link = document.createElement('a');
+        link.download = `ChristmasParty2026_Pass_${registrationData.raffleNo}_${registrationData.tableNo.replace(/\s+/g, '')}.png`;
+        link.href = certCanvas.toDataURL('image/png');
+        link.click();
+
+        document.getElementById('registrationForm').reset();
+        document.getElementById('liveTablePreview').classList.add('hidden');
+        retakePhoto();
 
       } catch (err) {
         console.error('Fetch Error Details:', err);
@@ -959,14 +977,13 @@
       document.getElementById('latestTableDisplay').textContent = '---';
     }
 
-    function downloadConfirmationCard() {
+    async function downloadConfirmationCard() {
       if (!lastRegisteredItem) return;
-      buildOfficialPassCanvas(lastRegisteredItem, function(certCanvas) {
-        const link = document.createElement('a');
-        link.download = `ChristmasParty2026_Pass_${lastRegisteredItem.raffleNo}_${lastRegisteredItem.tableNo.replace(/\s+/g, '')}.png`;
-        link.href = certCanvas.toDataURL('image/png');
-        link.click();
-      });
+      const certCanvas = await buildOfficialPassCanvas(lastRegisteredItem);
+      const link = document.createElement('a');
+      link.download = `ChristmasParty2026_Pass_${lastRegisteredItem.raffleNo}_${lastRegisteredItem.tableNo.replace(/\s+/g, '')}.png`;
+      link.href = certCanvas.toDataURL('image/png');
+      link.click();
     }
 
     function toggleAdminModal(show) {
@@ -974,9 +991,15 @@
       if (show) {
         modal.classList.remove('hidden');
         syncFromGoogleSheets();
-        updateAdminStats();
+        if (!adminPollTimer) {
+          adminPollTimer = setInterval(syncFromGoogleSheets, 4000);
+        }
       } else {
         modal.classList.add('hidden');
+        if (adminPollTimer) {
+          clearInterval(adminPollTimer);
+          adminPollTimer = null;
+        }
       }
     }
 
