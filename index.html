@@ -267,6 +267,12 @@
             </div>
           </div>
 
+          <!-- LIVE SEATING PREVIEW AS YOU TYPE -->
+          <div id="liveTablePreview" class="hidden p-3 rounded-lg bg-cyan-950/70 border border-cyan-400 text-cyan-200 text-xs font-synth flex items-center justify-between shadow-[0_0_10px_rgba(0,255,255,0.3)]">
+            <span><i class="fa-solid fa-chair text-cyan-400 mr-1"></i> ASSIGNED SEATING:</span>
+            <span id="liveTableValue" class="font-arcade text-yellow-400 text-sm">---</span>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-synth text-cyan-300 mb-1">DEPARTMENT <span class="text-red-500">*</span></label>
@@ -488,11 +494,12 @@
   </footer>
 
   <script>
-    // Your New Gmail Google Apps Script Web App URL
+    // Your Gmail Google Apps Script Web App URL
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxoW6Q3uBkgKE1Q5T3gPUrF4f5mvnm6OsS3En-5N8xIdP3n2AnsyhKRJJIN8QMIfhCN/exec';
 
     const MAX_SLOTS = 250;
     let registeredAttendees = [];
+    let seatingPlanList = [];
     let capturedPhotoBase64 = null;
     let videoStream = null;
     let lastRegisteredItem = null;
@@ -506,7 +513,7 @@
     const cameraFallback = document.getElementById('cameraFallback');
     const photoWarning = document.getElementById('photoWarning');
 
-    // Sync records from Google Sheets API
+    // Sync records and SeatingPlan from Google Sheets API
     async function syncFromGoogleSheets() {
       try {
         const response = await fetch(`${SCRIPT_URL}?action=get`, {
@@ -519,10 +526,49 @@
           registeredAttendees = data.records;
           updateAdminStats();
         }
+        if (data.success && Array.isArray(data.seatingPlan)) {
+          seatingPlanList = data.seatingPlan;
+          checkLiveTableAssignment();
+        }
       } catch (err) {
         console.warn('Sync error:', err);
       }
     }
+
+    function cleanNameStr(str) {
+      return String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function checkLiveTableAssignment() {
+      const fInput = cleanNameStr(document.getElementById('firstName').value);
+      const lInput = cleanNameStr(document.getElementById('lastName').value);
+      const previewBox = document.getElementById('liveTablePreview');
+      const previewVal = document.getElementById('liveTableValue');
+      const rightTableDisplay = document.getElementById('latestTableDisplay');
+
+      if (!fInput || !lInput) {
+        previewBox.classList.add('hidden');
+        return;
+      }
+
+      let matchedTable = 'Walk-In';
+      for (let i = 0; i < seatingPlanList.length; i++) {
+        const pFirst = cleanNameStr(seatingPlanList[i].firstName);
+        const pLast = cleanNameStr(seatingPlanList[i].lastName);
+        const isFirstMatch = (pFirst === fInput || pFirst.startsWith(fInput + ' ') || fInput.startsWith(pFirst + ' '));
+        if (isFirstMatch && pLast === lInput) {
+          matchedTable = seatingPlanList[i].tableNo;
+          break;
+        }
+      }
+
+      previewBox.classList.remove('hidden');
+      previewVal.textContent = matchedTable;
+      rightTableDisplay.textContent = matchedTable;
+    }
+
+    document.getElementById('firstName').addEventListener('input', checkLiveTableAssignment);
+    document.getElementById('lastName').addEventListener('input', checkLiveTableAssignment);
 
     window.addEventListener('load', () => {
       createSnowflakes();
@@ -579,7 +625,6 @@
       canvasEl.height = 300;
       ctx.drawImage(webcamEl, 0, 0, 400, 300);
 
-      // Compressed JPEG so POST payload cleanly clears Google's 302 redirect
       capturedPhotoBase64 = canvasEl.toDataURL('image/jpeg', 0.55);
 
       webcamEl.classList.add('hidden');
@@ -647,6 +692,7 @@
       setTimeout(() => downloadConfirmationCard(), 800);
 
       document.getElementById('registrationForm').reset();
+      document.getElementById('liveTablePreview').classList.add('hidden');
       retakePhoto();
     }
 
