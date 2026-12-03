@@ -259,7 +259,7 @@
       </div>
 
       <div class="text-xs font-synth text-green-400 font-bold mb-4">
-        <i class="fa-solid fa-circle-check"></i> Saved to Google Drive & Attendance Sheet
+        <i class="fa-solid fa-circle-check"></i> Official Pass Saved to Google Drive
       </div>
 
       <div class="flex flex-col gap-2">
@@ -501,8 +501,7 @@
       canvasEl.height = 240;
       ctx.drawImage(webcamEl, 0, 0, 320, 240);
 
-      // Compact JPEG keeps single-POST payload reliable on iPhone Safari
-      capturedPhotoBase64 = canvasEl.toDataURL('image/jpeg', 0.5);
+      capturedPhotoBase64 = canvasEl.toDataURL('image/jpeg', 0.55);
 
       webcamEl.classList.add('hidden');
       canvasEl.classList.remove('hidden');
@@ -685,22 +684,21 @@
       };
 
       submitBtn.disabled = true;
-      submitBtn.textContent = 'SAVING TO CLOUD...';
+      submitBtn.textContent = '1/2 ASSIGNING RAFFLE...';
 
       try {
-        // Single POST sends details + photo together (reliable on iPhone Safari & Android)
+        // Step 1: Get Raffle # and Table # (small JSON payload, no image yet)
         const response = await fetch(SCRIPT_URL, {
           method: 'POST',
           mode: 'cors',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(registrationData)
+          body: JSON.stringify({ ...registrationData, photoData: '' })
         });
         const res = await response.json();
 
-        submitBtn.textContent = 'REGISTER FOR RAFFLE';
-
         if (!res.success) {
+          submitBtn.textContent = 'REGISTER FOR RAFFLE';
           showCustomAlert(res.message);
           submitBtn.disabled = false;
           syncFromGoogleSheets();
@@ -709,7 +707,30 @@
 
         registrationData.raffleNo = res.raffleNo;
         registrationData.tableNo = res.tableNo || 'Walk-In';
-        registrationData.photoUrl = res.photoUrl || '';
+
+        // Step 2: Render the Official Raffle & Seating Pass card with the Raffle # & Table
+        submitBtn.textContent = '2/2 SAVING PASS TO DRIVE...';
+        const certCanvas = await buildOfficialPassCanvas(registrationData);
+        const cardJpegBase64 = certCanvas.toDataURL('image/jpeg', 0.45);
+
+        // mode: 'no-cors' bypasses iOS Safari's 302 redirect CORS drop for image uploads
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'uploadCard',
+            raffleNo: registrationData.raffleNo,
+            firstName: registrationData.firstName,
+            lastName: registrationData.lastName,
+            cardImageData: cardJpegBase64
+          })
+        });
+
+        // Brief pause so iOS Safari completes network transmission before file download
+        await new Promise(r => setTimeout(r, 1200));
+
+        submitBtn.textContent = 'REGISTER FOR RAFFLE';
 
         registeredAttendees.push(registrationData);
         lastRegisteredItem = registrationData;
@@ -721,7 +742,6 @@
         showSuccessModal(registrationData);
         updateAdminStats();
 
-        const certCanvas = await buildOfficialPassCanvas(registrationData);
         const link = document.createElement('a');
         link.download = `ChristmasParty2026_Pass_${registrationData.raffleNo}_${registrationData.tableNo.replace(/\s+/g, '')}.png`;
         link.href = certCanvas.toDataURL('image/png');
@@ -739,7 +759,7 @@
     }
 
     async function confirmClearAllData() {
-      const pwd = prompt('Enter Admin Password to permanently clear ALL registrations and photos:');
+      const pwd = prompt('Enter Admin Password to permanently clear ALL registrations and passes:');
       if (!pwd) return;
 
       try {
@@ -760,7 +780,7 @@
         document.getElementById('latestRaffleDisplay').textContent = '#---';
         document.getElementById('latestTableDisplay').textContent = '---';
         updateAdminStats();
-        showCustomAlert('All test data and photos cleared!');
+        showCustomAlert('All test data and passes cleared!');
       } catch (err) {
         showCustomAlert('Clear Error: ' + err.message);
       }
