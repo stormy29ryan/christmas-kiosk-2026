@@ -135,9 +135,9 @@
             </div>
           </div>
 
-          <!-- LIVE SEATING PREVIEW -->
+          <!-- LIVE SEATING PREVIEW / UNLISTED WARNING -->
           <div id="liveTablePreview" class="hidden p-3 rounded-lg bg-cyan-950/75 border border-cyan-400 text-cyan-200 text-xs font-synth flex items-center justify-between">
-            <span><i class="fa-solid fa-chair text-cyan-400 mr-1"></i> ASSIGNED SEATING:</span>
+            <span id="liveTableLabel"><i class="fa-solid fa-chair text-cyan-400 mr-1"></i> ASSIGNED SEATING:</span>
             <span id="liveTableValue" class="font-arcade text-yellow-400 text-sm">---</span>
           </div>
 
@@ -169,7 +169,7 @@
       </div>
 
       <p class="text-center text-xs text-gray-400 font-synth mt-5">
-        <i class="fa-solid fa-shield-halved text-cyan-400"></i> Pre-assigned Table # & Random Raffle # (001–250)
+        <i class="fa-solid fa-shield-halved text-cyan-400"></i> Seating Plan Guests Only • Random Raffle # (001–250)
       </p>
     </section>
 
@@ -225,6 +225,25 @@
       </div>
     </section>
   </main>
+
+  <!-- REGISTRATION BOOTH ASSISTANCE POP-UP MODAL (NOT IN SEATING PLAN) -->
+  <div id="boothAssistModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 backdrop-blur-dark">
+    <div class="panel-pink max-w-md w-full p-6 md:p-8 text-center border-2 border-red-500 shadow-[0_0_30px_rgba(255,0,0,0.6)]">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-red-600/30 border-2 border-red-400 flex items-center justify-center text-yellow-300 text-3xl animate-bounce">
+        <i class="fa-solid fa-circle-exclamation"></i>
+      </div>
+      <h2 class="text-base md:text-lg font-arcade text-red-400 mb-2 leading-snug">NOT ON SEATING PLAN</h2>
+      <p id="boothAssistMessage" class="text-sm md:text-base text-white mb-4 leading-relaxed">
+        We could not find your name on the official Seating Plan list.
+      </p>
+      <div class="p-4 rounded-xl bg-yellow-400/15 border-2 border-yellow-400 text-yellow-300 font-synth text-xs md:text-sm font-bold mb-6">
+        <i class="fa-solid fa-headset mr-1 text-base"></i> PLEASE GO TO THE REGISTRATION BOOTH FOR ASSISTANCE
+      </div>
+      <button onclick="closeBoothAssistModal()" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-arcade text-xs font-bold border-2 border-red-400 transition">
+        OK, GOT IT
+      </button>
+    </div>
+  </div>
 
   <!-- SUCCESS MODAL -->
   <div id="successModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 backdrop-blur-dark">
@@ -359,6 +378,7 @@
 
     let registeredAttendees = [];
     let seatingPlanList = [];
+    let seatingPlanLoaded = false;
     let capturedPhotoBase64 = null;
     let videoStream = null;
     let lastRegisteredItem = null;
@@ -393,6 +413,7 @@
         }
         if (data.success && Array.isArray(data.seatingPlan)) {
           seatingPlanList = data.seatingPlan;
+          seatingPlanLoaded = true;
           checkLiveTableAssignment();
         }
         if (badge) badge.textContent = '● LIVE (AUTO-REFRESH)';
@@ -413,10 +434,28 @@
       checkLiveTableAssignment();
     }
 
+    // Returns assigned table string if found in SeatingPlan, or null if not listed
+    function getMatchedTableForName(firstName, lastName) {
+      const fInput = cleanNameStr(firstName).toLowerCase();
+      const lInput = cleanNameStr(lastName).toLowerCase();
+      for (let i = 0; i < seatingPlanList.length; i++) {
+        const pFirst = cleanNameStr(seatingPlanList[i].firstName).toLowerCase();
+        const pLast = cleanNameStr(seatingPlanList[i].lastName).toLowerCase();
+        const isFirstMatch = (pFirst === fInput || pFirst.startsWith(fInput + ' ') || fInput.startsWith(pFirst + ' '));
+        if (isFirstMatch && pLast === lInput) {
+          return seatingPlanList[i].tableNo;
+        }
+      }
+      return null;
+    }
+
     function checkLiveTableAssignment() {
-      const fInput = cleanNameStr(document.getElementById('firstName').value).toLowerCase();
-      const lInput = cleanNameStr(document.getElementById('lastName').value).toLowerCase();
+      const firstVal = document.getElementById('firstName').value;
+      const lastVal = document.getElementById('lastName').value;
+      const fInput = cleanNameStr(firstVal);
+      const lInput = cleanNameStr(lastVal);
       const previewBox = document.getElementById('liveTablePreview');
+      const previewLabel = document.getElementById('liveTableLabel');
       const previewVal = document.getElementById('liveTableValue');
       const rightTableDisplay = document.getElementById('latestTableDisplay');
 
@@ -425,20 +464,40 @@
         return;
       }
 
-      let matchedTable = 'Walk-In';
-      for (let i = 0; i < seatingPlanList.length; i++) {
-        const pFirst = cleanNameStr(seatingPlanList[i].firstName).toLowerCase();
-        const pLast = cleanNameStr(seatingPlanList[i].lastName).toLowerCase();
-        const isFirstMatch = (pFirst === fInput || pFirst.startsWith(fInput + ' ') || fInput.startsWith(pFirst + ' '));
-        if (isFirstMatch && pLast === lInput) {
-          matchedTable = seatingPlanList[i].tableNo;
-          break;
-        }
+      if (!seatingPlanLoaded) {
+        previewBox.classList.remove('hidden');
+        previewBox.className = 'p-3 rounded-lg bg-yellow-950/75 border border-yellow-400 text-yellow-200 text-xs font-synth flex items-center justify-between';
+        previewLabel.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> CHECKING SEATING PLAN...';
+        previewVal.textContent = 'WAIT';
+        return;
       }
 
+      const matchedTable = getMatchedTableForName(fInput, lInput);
       previewBox.classList.remove('hidden');
-      previewVal.textContent = matchedTable;
-      rightTableDisplay.textContent = matchedTable;
+
+      if (matchedTable) {
+        previewBox.className = 'p-3 rounded-lg bg-cyan-950/75 border border-cyan-400 text-cyan-200 text-xs font-synth flex items-center justify-between';
+        previewLabel.innerHTML = '<i class="fa-solid fa-chair text-cyan-400 mr-1"></i> ASSIGNED SEATING:';
+        previewVal.className = 'font-arcade text-yellow-400 text-sm';
+        previewVal.textContent = matchedTable;
+        rightTableDisplay.textContent = matchedTable;
+      } else {
+        previewBox.className = 'p-3 rounded-lg bg-red-950/85 border border-red-500 text-red-200 text-xs font-synth flex items-center justify-between';
+        previewLabel.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-yellow-400 mr-1"></i> NOT IN SEATING PLAN:';
+        previewVal.className = 'font-arcade text-yellow-300 text-[10px]';
+        previewVal.textContent = 'GO TO REGISTRATION BOOTH';
+        rightTableDisplay.textContent = 'UNLISTED';
+      }
+    }
+
+    function showBoothAssistModal(firstName, lastName) {
+      document.getElementById('boothAssistMessage').innerHTML =
+        `<strong>${firstName} ${lastName}</strong> is not listed on the official Seating Plan.`;
+      document.getElementById('boothAssistModal').classList.remove('hidden');
+    }
+
+    function closeBoothAssistModal() {
+      document.getElementById('boothAssistModal').classList.add('hidden');
     }
 
     document.getElementById('firstName').addEventListener('input', function() { sanitizeInput(this); });
@@ -556,6 +615,17 @@
       photoWarning.innerHTML = '<i class="fa-solid fa-circle-check text-base text-green-400"></i> Avatar photo set! Ready to submit.';
     }
 
+    function pickAvailableRaffleNo() {
+      const usedSet = new Set(registeredAttendees.map(a => String(a.raffleNo).padStart(3, '0')));
+      const available = [];
+      for (let n = 1; n <= MAX_SLOTS; n++) {
+        const padded = String(n).padStart(3, '0');
+        if (!usedSet.has(padded)) available.push(padded);
+      }
+      if (available.length === 0) return '001';
+      return available[Math.floor(Math.random() * available.length)];
+    }
+
     function buildOfficialPassCanvas(item) {
       return new Promise((resolve) => {
         const certCanvas = document.createElement('canvas');
@@ -661,77 +731,86 @@
         return;
       }
 
-      const isDuplicate = registeredAttendees.some(
-        a => cleanNameStr(a.firstName).toLowerCase() === firstName.toLowerCase() &&
-             cleanNameStr(a.lastName).toLowerCase() === lastName.toLowerCase()
-      );
-
-      if (isDuplicate) {
-        showCustomAlert('You are already registered. Do not create another raffle number.');
-        return;
-      }
-
-      const registrationData = {
-        timestamp: new Date().toLocaleString(),
-        raffleNo: '',
-        tableNo: '',
-        firstName: firstName,
-        lastName: lastName,
-        department: department,
-        businessUnit: businessUnit,
-        address: address,
-        photoData: capturedPhotoBase64
-      };
-
       submitBtn.disabled = true;
-      submitBtn.textContent = '1/2 ASSIGNING RAFFLE...';
+      submitBtn.textContent = 'VERIFYING SEATING PLAN...';
 
       try {
-        // Step 1: Get Raffle # and Table # (small JSON payload, no image yet)
+        // Sync latest SeatingPlan & registered records first
+        await syncFromGoogleSheets();
+
+        // Block registration if not on the SeatingPlan list and show Registration Booth pop-up
+        const candidateTable = getMatchedTableForName(firstName, lastName);
+        if (!candidateTable) {
+          submitBtn.textContent = 'REGISTER FOR RAFFLE';
+          submitBtn.disabled = false;
+          showBoothAssistModal(firstName, lastName);
+          return;
+        }
+
+        const isDuplicate = registeredAttendees.some(
+          a => cleanNameStr(a.firstName).toLowerCase() === firstName.toLowerCase() &&
+               cleanNameStr(a.lastName).toLowerCase() === lastName.toLowerCase()
+        );
+
+        if (isDuplicate) {
+          submitBtn.textContent = 'REGISTER FOR RAFFLE';
+          submitBtn.disabled = false;
+          showCustomAlert('You are already registered. Do not create another raffle number.');
+          return;
+        }
+
+        submitBtn.textContent = 'GENERATING & SAVING PASS...';
+
+        const candidateRaffle = pickAvailableRaffleNo();
+        const registrationData = {
+          timestamp: new Date().toLocaleString(),
+          raffleNo: candidateRaffle,
+          tableNo: candidateTable,
+          firstName: firstName,
+          lastName: lastName,
+          department: department,
+          businessUnit: businessUnit,
+          address: address,
+          photoData: capturedPhotoBase64
+        };
+
+        // Render Official Raffle & Seating Pass card BEFORE single POST (reliable on iPhone Safari)
+        let certCanvas = await buildOfficialPassCanvas(registrationData);
+        let cardJpegBase64 = certCanvas.toDataURL('image/jpeg', 0.45);
+
         const response = await fetch(SCRIPT_URL, {
           method: 'POST',
           mode: 'cors',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ ...registrationData, photoData: '' })
-        });
-        const res = await response.json();
-
-        if (!res.success) {
-          submitBtn.textContent = 'REGISTER FOR RAFFLE';
-          showCustomAlert(res.message);
-          submitBtn.disabled = false;
-          syncFromGoogleSheets();
-          return;
-        }
-
-        registrationData.raffleNo = res.raffleNo;
-        registrationData.tableNo = res.tableNo || 'Walk-In';
-
-        // Step 2: Render the Official Raffle & Seating Pass card with the Raffle # & Table
-        submitBtn.textContent = '2/2 SAVING PASS TO DRIVE...';
-        const certCanvas = await buildOfficialPassCanvas(registrationData);
-        const cardJpegBase64 = certCanvas.toDataURL('image/jpeg', 0.45);
-
-        // mode: 'no-cors' bypasses iOS Safari's 302 redirect CORS drop for image uploads
-        await fetch(SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            action: 'uploadCard',
-            raffleNo: registrationData.raffleNo,
-            firstName: registrationData.firstName,
-            lastName: registrationData.lastName,
+            ...registrationData,
+            photoData: '',
             cardImageData: cardJpegBase64
           })
         });
-
-        // Brief pause so iOS Safari completes network transmission before file download
-        await new Promise(r => setTimeout(r, 1200));
+        const res = await response.json();
 
         submitBtn.textContent = 'REGISTER FOR RAFFLE';
 
+        if (!res.success) {
+          submitBtn.disabled = false;
+          if (res.notInPlan) {
+            showBoothAssistModal(firstName, lastName);
+          } else {
+            showCustomAlert(res.message);
+          }
+          return;
+        }
+
+        // Re-render pass if another station claimed candidateRaffle at the exact same moment
+        if (res.raffleNo !== registrationData.raffleNo || res.tableNo !== registrationData.tableNo) {
+          registrationData.raffleNo = res.raffleNo;
+          registrationData.tableNo = res.tableNo;
+          certCanvas = await buildOfficialPassCanvas(registrationData);
+        }
+
+        registrationData.photoUrl = res.photoUrl || '';
         registeredAttendees.push(registrationData);
         lastRegisteredItem = registrationData;
 
@@ -853,7 +932,7 @@
       tbody.innerHTML = registeredAttendees.slice().reverse().map(item => `
         <tr class="hover:bg-purple-900/40">
           <td class="p-2 font-arcade text-yellow-400">#${item.raffleNo}</td>
-          <td class="p-2 font-synth text-pink-400 font-bold">${item.tableNo || 'Walk-In'}</td>
+          <td class="p-2 font-synth text-pink-400 font-bold">${item.tableNo}</td>
           <td class="p-2 font-bold">${item.firstName} ${item.lastName}</td>
           <td class="p-2 text-cyan-300">${item.department}</td>
           <td class="p-2 text-gray-400 text-[10px]">${item.timestamp}</td>
@@ -869,7 +948,7 @@
 
       let content = 'Raffle No,Table No,First Name,Last Name,Department,Business Unit,Address,Timestamp\n';
       registeredAttendees.forEach(item => {
-        content += `"${item.raffleNo}","${item.tableNo || 'Walk-In'}","${item.firstName}","${item.lastName}","${item.department}","${item.businessUnit}","${item.address}","${item.timestamp}"\n`;
+        content += `"${item.raffleNo}","${item.tableNo}","${item.firstName}","${item.lastName}","${item.department}","${item.businessUnit}","${item.address}","${item.timestamp}"\n`;
       });
 
       const mimeType = type === 'csv' ? 'text/csv' : 'application/vnd.ms-excel';
@@ -923,7 +1002,7 @@
         html += `
           <tr>
             <td><strong>#${item.raffleNo}</strong></td>
-            <td><strong>${item.tableNo || 'Walk-In'}</strong></td>
+            <td><strong>${item.tableNo}</strong></td>
             <td>${item.firstName} ${item.lastName}</td>
             <td>${item.department}</td>
             <td>${item.businessUnit}</td>
