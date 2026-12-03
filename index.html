@@ -3,418 +3,270 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Christmas Party 2026 Attendance & Raffle Registration System</title>
-  
-  <!-- Tailwind CSS & Google Fonts -->
+  <title>Christmas Party 2026 Attendance & Raffle Kiosk</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Press+Start+2P&family=Righteous&display=swap" rel="stylesheet">
-  
-  <!-- Font Awesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Press+Start+2P&family=Righteous&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- Canvas Confetti Library -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-
   <style>
-    :root {
-      --neon-pink: #ff0099;
-      --electric-blue: #00ffff;
-      --neon-green: #00ff00;
-      --gold: #ffd700;
-      --red: #ff0000;
-      --dark-bg: #0d0614;
-    }
-
     body {
-      background-color: var(--dark-bg);
-      background-image: 
-        radial-gradient(circle at 50% 20%, rgba(255, 0, 153, 0.15) 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(0, 255, 255, 0.15) 0%, transparent 50%),
-        linear-gradient(to bottom, #0a0410, #160a29);
-      color: #ffffff;
+      background: radial-gradient(circle at top, #1f0a38 0%, #090312 100%);
+      color: #fff;
       font-family: 'Righteous', cursive;
       min-height: 100vh;
-      overflow-x: hidden;
     }
-
     .font-arcade { font-family: 'Press Start 2P', cursive; }
     .font-synth { font-family: 'Orbitron', sans-serif; }
-    .font-righteous { font-family: 'Righteous', cursive; }
-
-    /* Animated Falling Snow */
-    .snowflake {
-      position: fixed;
-      top: -10px;
-      color: #fff;
-      font-size: 1em;
-      font-family: Arial, sans-serif;
-      text-shadow: 0 0 5px #00ffff;
-      user-select: none;
-      z-index: 1;
-      pointer-events: none;
-      animation-name: snowflakes-fall, snowflakes-shake;
-      animation-duration: 10s, 3s;
-      animation-timing-function: linear, ease-in-out;
-      animation-iteration-count: infinite, infinite;
-      animation-play-state: running, running;
-    }
-
-    @keyframes snowflakes-fall {
-      0% { top: -10%; }
-      100% { top: 100%; }
-    }
-    @keyframes snowflakes-shake {
-      0%, 100% { transform: translateX(0px); }
-      50% { transform: translateX(80px); }
-    }
-
-    /* Animated Christmas Lights Garland */
-    .light-garland {
-      display: flex;
-      justify-content: space-between;
-      width: 100%;
-      position: fixed;
-      top: 0;
-      left: 0;
-      z-index: 50;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      pointer-events: none;
-    }
-
-    .light-garland li {
-      position: relative;
-      flex: 1;
-      margin: 0 4px;
-      height: 14px;
-      border-radius: 50%;
-      top: 2px;
-      animation-duration: 1.2s;
-      animation-iteration-count: infinite;
-      animation-direction: alternate;
-    }
-
-    .light-garland li:nth-child(4n+1) { background: var(--red); box-shadow: 0 2px 12px var(--red); animation-name: light-red; }
-    .light-garland li:nth-child(4n+2) { background: var(--neon-green); box-shadow: 0 2px 12px var(--neon-green); animation-name: light-green; animation-delay: 0.3s; }
-    .light-garland li:nth-child(4n+3) { background: var(--gold); box-shadow: 0 2px 12px var(--gold); animation-name: light-gold; animation-delay: 0.6s; }
-    .light-garland li:nth-child(4n+4) { background: var(--electric-blue); box-shadow: 0 2px 12px var(--electric-blue); animation-name: light-blue; animation-delay: 0.9s; }
-
-    @keyframes light-red { 0% { opacity: 0.3; } 100% { opacity: 1; box-shadow: 0 0 18px var(--red); } }
-    @keyframes light-green { 0% { opacity: 0.3; } 100% { opacity: 1; box-shadow: 0 0 18px var(--neon-green); } }
-    @keyframes light-gold { 0% { opacity: 0.3; } 100% { opacity: 1; box-shadow: 0 0 18px var(--gold); } }
-    @keyframes light-blue { 0% { opacity: 0.3; } 100% { opacity: 1; box-shadow: 0 0 18px var(--electric-blue); } }
-
-    /* Glowing retro neon panels */
-    .retro-box {
-      background: rgba(18, 9, 36, 0.85);
-      border: 2px solid var(--electric-blue);
-      box-shadow: 0 0 15px rgba(0, 255, 255, 0.4), inset 0 0 15px rgba(0, 255, 255, 0.1);
-      backdrop-filter: blur(8px);
+    .panel-cyan {
+      background: rgba(15, 8, 30, 0.88);
+      border: 2px solid #00ffff;
+      box-shadow: 0 0 18px rgba(0, 255, 255, 0.35);
       border-radius: 16px;
     }
-
-    .retro-box-pink {
-      background: rgba(28, 6, 26, 0.85);
-      border: 2px solid var(--neon-pink);
-      box-shadow: 0 0 15px rgba(255, 0, 153, 0.4), inset 0 0 15px rgba(255, 0, 153, 0.1);
-      backdrop-filter: blur(8px);
+    .panel-pink {
+      background: rgba(26, 6, 26, 0.88);
+      border: 2px solid #ff0099;
+      box-shadow: 0 0 18px rgba(255, 0, 153, 0.35);
       border-radius: 16px;
     }
-
-    .neon-text-pink {
-      color: #fff;
-      text-shadow: 0 0 5px #fff, 0 0 10px var(--neon-pink), 0 0 20px var(--neon-pink), 0 0 40px var(--neon-pink);
+    .field-input {
+      background: rgba(8, 3, 18, 0.85);
+      border: 2px solid rgba(0, 255, 255, 0.55);
+      color: #ffd700;
+      transition: border-color 0.25s, box-shadow 0.25s;
     }
-
-    .neon-text-gold {
-      color: #fff;
-      text-shadow: 0 0 5px #fff, 0 0 10px var(--gold), 0 0 20px var(--gold), 0 0 40px var(--gold);
-    }
-
-    .neon-text-blue {
-      color: #fff;
-      text-shadow: 0 0 5px #fff, 0 0 10px var(--electric-blue), 0 0 20px var(--electric-blue);
-    }
-
-    .neon-input {
-      background: rgba(10, 4, 20, 0.8);
-      border: 2px solid rgba(0, 255, 255, 0.5);
-      color: var(--gold);
-      transition: all 0.3s ease;
-    }
-
-    .neon-input:focus {
+    .field-input:focus {
       outline: none;
-      border-color: var(--neon-pink);
-      box-shadow: 0 0 12px var(--neon-pink);
-      color: #ffffff;
+      border-color: #ff0099;
+      box-shadow: 0 0 10px #ff0099;
+      color: #fff;
     }
-
-    .retro-btn {
-      background: linear-gradient(135deg, #ff0099 0%, #d80077 100%);
-      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
-      box-shadow: 0 0 15px rgba(255, 0, 153, 0.6);
-      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    .glow-pink { text-shadow: 0 0 8px #ff0099, 0 0 22px #ff0099; }
+    .glow-gold { text-shadow: 0 0 8px #ffd700, 0 0 22px #ffd700; }
+    .glow-cyan { text-shadow: 0 0 8px #00ffff, 0 0 20px #00ffff; }
+    .btn-register {
+      background: linear-gradient(135deg, #ff0099, #c8006e);
+      box-shadow: 0 0 16px rgba(255, 0, 153, 0.65);
+      transition: transform 0.2s, background 0.2s;
     }
-
-    .retro-btn:hover:not(:disabled) {
-      transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 0 25px rgba(255, 0, 153, 0.9);
-      background: linear-gradient(135deg, #00ffff 0%, #00b3b3 100%);
+    .btn-register:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #00ffff, #00a8a8);
       color: #000;
     }
-
-    .retro-btn:disabled {
+    .btn-register:disabled {
       background: #333344;
       border-color: #555566;
-      color: #777788;
+      color: #888;
       box-shadow: none;
       cursor: not-allowed;
-      transform: none;
     }
-
-    .modal-backdrop {
-      background: rgba(5, 2, 12, 0.85);
-      backdrop-filter: blur(10px);
+    .backdrop-blur-dark {
+      background: rgba(5, 2, 12, 0.86);
+      backdrop-filter: blur(8px);
     }
-
-    .scanlines {
-      background: linear-gradient(
-        rgba(18, 16, 16, 0) 50%, 
-        rgba(0, 0, 0, 0.25) 50%
-      ), linear-gradient(
-        90deg,
-        rgba(255, 0, 0, 0.03),
-        rgba(0, 255, 0, 0.01),
-        rgba(0, 0, 255, 0.03)
-      );
-      background-size: 100% 4px, 6px 100%;
+    .snow-dot {
+      position: fixed;
+      top: -12px;
+      color: #fff;
       pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh); }
     }
   </style>
 </head>
-<body class="relative min-h-screen pb-12 pt-6 px-4 md:px-8 flex flex-col justify-between">
+<body class="px-4 py-6 md:px-8 flex flex-col justify-between relative overflow-x-hidden">
 
-  <div class="fixed inset-0 scanlines z-40"></div>
+  <div id="snowLayer"></div>
 
-  <ul class="light-garland">
-    <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
-    <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
-    <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
-  </ul>
-
-  <div id="snow-container" class="pointer-events-none"></div>
-
-  <header class="max-w-6xl mx-auto w-full text-center my-4 relative z-10">
-    <div class="flex items-center justify-between mb-2 px-2">
+  <!-- HEADER -->
+  <header class="max-w-6xl mx-auto w-full mb-6 relative z-10">
+    <div class="flex items-center justify-between mb-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-pink-600/30 border border-pink-500 flex items-center justify-center text-pink-400 font-bold shadow-[0_0_10px_#ff0099]">
-          <i class="fa-solid fa-gift text-xl"></i>
+        <div class="w-10 h-10 rounded-lg bg-pink-600/30 border border-pink-500 flex items-center justify-center text-pink-400">
+          <i class="fa-solid fa-gift text-lg"></i>
         </div>
-        <div class="text-left">
-          <p class="text-xs text-cyan-400 font-synth tracking-widest uppercase">CORP EVENT</p>
-          <p class="text-xs text-pink-400 font-bold hidden sm:block">SFI COMMITEE</p>
+        <div>
+          <p class="text-[11px] font-synth text-cyan-400 uppercase tracking-widest">CORP EVENT</p>
+          <p class="text-xs text-pink-400 font-bold">SFI COMMITTEE</p>
         </div>
       </div>
-
-      <button onclick="toggleAdminModal(true)" class="px-3 py-1.5 rounded-lg border border-yellow-400/60 bg-yellow-400/10 hover:bg-yellow-400/20 text-yellow-300 text-xs font-synth transition flex items-center gap-2">
-        <i class="fa-solid fa-user-shield"></i>
-        <span>ADMIN DASHBOARD</span>
+      <button onclick="toggleAdminModal(true)" class="px-3.5 py-2 rounded-lg border border-yellow-400 bg-yellow-400/10 hover:bg-yellow-400/20 text-yellow-300 text-xs font-synth flex items-center gap-2 transition">
+        <i class="fa-solid fa-user-shield"></i> ADMIN DASHBOARD
       </button>
     </div>
 
-    <div class="relative py-2">
-      <h2 class="text-xs md:text-sm font-arcade tracking-wider text-green-400 mb-1 animate-pulse">
-        🎄 COME AND JOIN THE 🎄
-      </h2>
-      <h1 class="text-2xl md:text-5xl font-black tracking-wider uppercase neon-text-pink font-righteous my-1 leading-tight">
-        CHRISTMAS PARTY 2026
-      </h1>
-      <div class="inline-block mt-2 px-4 py-1 rounded-full border border-cyan-400 bg-cyan-950/60 shadow-[0_0_15px_#00ffff]">
-        <span class="text-xs md:text-sm font-synth tracking-widest text-cyan-300 uppercase font-bold">
-          ✨ 80'S RETRO CHRISTMAS CELEBRATION ✨
-        </span>
-      </div>
+    <div class="text-center">
+      <p class="text-xs font-arcade text-green-400 mb-1 animate-pulse">🎄 COME AND JOIN THE 🎄</p>
+      <h1 class="text-2xl md:text-5xl font-black uppercase glow-pink tracking-wider">CHRISTMAS PARTY 2026</h1>
+      <span class="inline-block mt-2 px-4 py-1 rounded-full border border-cyan-400 bg-cyan-950/60 text-xs font-synth text-cyan-300 tracking-widest">
+        ✨ 80'S RETRO CHRISTMAS CELEBRATION ✨
+      </span>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 my-4 relative z-10">
+  <!-- MAIN KIOSK GRID -->
+  <main class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 relative z-10">
 
-    <!-- LEFT PANEL: REGISTRATION FORM -->
-    <section class="lg:col-span-6 retro-box-pink p-6 md:p-8 flex flex-col justify-between">
+    <!-- LEFT: REGISTRATION FORM -->
+    <section class="lg:col-span-6 panel-pink p-6 md:p-8 flex flex-col justify-between">
       <div>
-        <div class="flex items-center justify-between border-b border-pink-500/40 pb-3 mb-6">
-          <h3 class="text-lg font-synth text-pink-400 flex items-center gap-2 font-bold">
-            <i class="fa-solid fa-id-card text-pink-500"></i> ATTENDEE REGISTRATION
-          </h3>
-          <span class="text-xs font-arcade text-green-400 animate-pulse">● KIOSK READY</span>
+        <div class="flex items-center justify-between border-b border-pink-500/40 pb-3 mb-5">
+          <h2 class="text-base md:text-lg font-synth text-pink-400 font-bold flex items-center gap-2">
+            <i class="fa-solid fa-id-card"></i> ATTENDEE REGISTRATION
+          </h2>
+          <span class="text-[10px] font-arcade text-green-400">● KIOSK READY</span>
         </div>
 
         <form id="registrationForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-synth text-cyan-300 mb-1">FIRST NAME <span class="text-red-500">*</span></label>
-              <input type="text" id="firstName" required placeholder="e.g. Juan"
-                     class="w-full px-4 py-2.5 rounded-lg neon-input text-sm font-righteous">
+              <label class="block text-xs font-synth text-cyan-300 mb-1">FIRST NAME *</label>
+              <input type="text" id="firstName" required placeholder="e.g. Juan" class="w-full px-4 py-2.5 rounded-lg field-input text-sm">
             </div>
             <div>
-              <label class="block text-xs font-synth text-cyan-300 mb-1">LAST NAME <span class="text-red-500">*</span></label>
-              <input type="text" id="lastName" required placeholder="e.g. Dela Cruz"
-                     class="w-full px-4 py-2.5 rounded-lg neon-input text-sm font-righteous">
+              <label class="block text-xs font-synth text-cyan-300 mb-1">LAST NAME *</label>
+              <input type="text" id="lastName" required placeholder="e.g. Dela Cruz" class="w-full px-4 py-2.5 rounded-lg field-input text-sm">
             </div>
           </div>
 
-          <!-- LIVE SEATING PREVIEW AS YOU TYPE -->
-          <div id="liveTablePreview" class="hidden p-3 rounded-lg bg-cyan-950/70 border border-cyan-400 text-cyan-200 text-xs font-synth flex items-center justify-between shadow-[0_0_10px_rgba(0,255,255,0.3)]">
+          <!-- LIVE SEATING PREVIEW -->
+          <div id="liveTablePreview" class="hidden p-3 rounded-lg bg-cyan-950/75 border border-cyan-400 text-cyan-200 text-xs font-synth flex items-center justify-between">
             <span><i class="fa-solid fa-chair text-cyan-400 mr-1"></i> ASSIGNED SEATING:</span>
             <span id="liveTableValue" class="font-arcade text-yellow-400 text-sm">---</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-synth text-cyan-300 mb-1">DEPARTMENT <span class="text-red-500">*</span></label>
-              <input type="text" id="department" required placeholder="e.g. IT , CIC , COMOPS"
-                     class="w-full px-4 py-2.5 rounded-lg neon-input text-sm font-righteous">
+              <label class="block text-xs font-synth text-cyan-300 mb-1">DEPARTMENT *</label>
+              <input type="text" id="department" required placeholder="e.g. IT, CIC, COMOPS" class="w-full px-4 py-2.5 rounded-lg field-input text-sm">
             </div>
             <div>
-              <label class="block text-xs font-synth text-cyan-300 mb-1">BUSINESS UNIT <span class="text-red-500">*</span></label>
-              <input type="text" id="businessUnit" required placeholder="e.g. SFI,SFSC,CBSC"
-                     class="w-full px-4 py-2.5 rounded-lg neon-input text-sm font-righteous">
+              <label class="block text-xs font-synth text-cyan-300 mb-1">BUSINESS UNIT *</label>
+              <input type="text" id="businessUnit" required placeholder="e.g. SFI, SFSC, CBSC" class="w-full px-4 py-2.5 rounded-lg field-input text-sm">
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-synth text-cyan-300 mb-1">LOCATION <span class="text-red-500">*</span></label>
-            <input type="text" id="address" required placeholder="e.g. BATANGAS,BAUAN"
-                   class="w-full px-4 py-2.5 rounded-lg neon-input text-sm font-righteous">
+            <label class="block text-xs font-synth text-cyan-300 mb-1">LOCATION *</label>
+            <input type="text" id="address" required placeholder="e.g. BATANGAS, BAUAN" class="w-full px-4 py-2.5 rounded-lg field-input text-sm">
           </div>
 
-          <div id="photoWarning" class="p-3 rounded-lg bg-pink-950/40 border border-pink-500/50 text-pink-300 text-xs flex items-center gap-2">
-            <i class="fa-solid fa-camera-retro text-lg text-pink-400"></i>
-            <span>Attendee photo capture required on right panel before registering!</span>
+          <div id="photoWarning" class="p-3 rounded-lg bg-pink-950/50 border border-pink-500/50 text-pink-300 text-xs flex items-center gap-2">
+            <i class="fa-solid fa-camera-retro text-base text-pink-400"></i>
+            <span>Capture attendee photo on the camera panel before registering.</span>
           </div>
 
-          <button type="submit" id="submitBtn" disabled
-                  class="w-full py-4 mt-2 rounded-xl text-white font-arcade text-sm uppercase tracking-wider retro-btn border-2 border-pink-400">
+          <button type="submit" id="submitBtn" disabled class="w-full py-4 rounded-xl text-white font-arcade text-xs md:text-sm uppercase tracking-wider btn-register border-2 border-pink-400">
             REGISTER FOR RAFFLE
           </button>
         </form>
       </div>
 
-      <p class="text-center text-xs text-gray-400 font-synth mt-6">
+      <p class="text-center text-xs text-gray-400 font-synth mt-5">
         <i class="fa-solid fa-shield-halved text-cyan-400"></i> Pre-assigned Table # & Random Raffle # (001–250)
       </p>
     </section>
 
-    <!-- RIGHT PANEL: CAMERA CAPTURE & RAFFLE/TABLE DISPLAY -->
+    <!-- RIGHT: CAMERA & LIVE STATUS -->
     <section class="lg:col-span-6 flex flex-col gap-6">
-      <div class="retro-box p-6 flex flex-col items-center justify-between flex-1">
+      <div class="panel-cyan p-6 flex flex-col items-center justify-between flex-1">
         <div class="w-full flex items-center justify-between border-b border-cyan-500/40 pb-3 mb-4">
-          <h3 class="text-lg font-synth text-cyan-400 flex items-center gap-2 font-bold">
-            <i class="fa-solid fa-camera text-cyan-400"></i> CAMERA CAPTURE
-          </h3>
-          <span id="cameraStatus" class="text-xs font-arcade text-yellow-400">INIT CAMERA...</span>
+          <h2 class="text-base md:text-lg font-synth text-cyan-400 font-bold flex items-center gap-2">
+            <i class="fa-solid fa-camera"></i> CAMERA CAPTURE
+          </h2>
+          <span id="cameraStatus" class="text-[10px] font-arcade text-yellow-400">INIT CAMERA...</span>
         </div>
 
-        <div class="relative w-full max-w-sm aspect-video bg-black/80 rounded-xl border-2 border-cyan-400 overflow-hidden shadow-[0_0_15px_rgba(0,255,255,0.3)] flex items-center justify-center">
-          <video id="webcam" autoplay playsinline class="w-full h-full object-cover"></video>
+        <div class="relative w-full max-w-sm aspect-video bg-black rounded-xl border-2 border-cyan-400 overflow-hidden flex items-center justify-center">
+          <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover"></video>
           <canvas id="photoCanvas" class="w-full h-full object-cover hidden"></canvas>
-          
+
           <div id="cameraFallback" class="hidden text-center p-4">
             <i class="fa-solid fa-video-slash text-3xl text-pink-500 mb-2"></i>
-            <p id="cameraErrorText" class="text-xs font-synth text-gray-300 mb-3">Camera permission needed.</p>
+            <p id="cameraErrorText" class="text-xs font-synth text-gray-300 mb-3">Camera access needed.</p>
             <div class="flex flex-col gap-2">
-              <button type="button" onclick="initCamera()" class="px-4 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-black font-arcade text-[10px] font-bold transition">
-                <i class="fa-solid fa-video mr-1"></i> ACTIVATE CAMERA
+              <button type="button" onclick="initCamera()" class="px-4 py-2 rounded-lg bg-cyan-400 text-black font-arcade text-[10px] font-bold">
+                ACTIVATE CAMERA
               </button>
               <button type="button" onclick="useAvatarFallback()" class="text-xs text-pink-300 underline font-synth">
                 Use Christmas Avatar Photo
               </button>
             </div>
           </div>
-
-          <div class="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-pink-500 pointer-events-none"></div>
-          <div class="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-pink-500 pointer-events-none"></div>
-          <div class="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-pink-500 pointer-events-none"></div>
-          <div class="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-pink-500 pointer-events-none"></div>
         </div>
 
         <div class="w-full max-w-sm flex gap-3 mt-4">
-          <button type="button" id="captureBtn" onclick="capturePhoto()"
-                  class="flex-1 py-3 px-4 rounded-xl font-arcade text-xs text-black bg-green-400 hover:bg-green-300 font-bold border-2 border-green-300 shadow-[0_0_15px_#00ff00] transition">
+          <button type="button" id="captureBtn" onclick="capturePhoto()" class="flex-1 py-3 px-4 rounded-xl font-arcade text-xs text-black bg-green-400 hover:bg-green-300 font-bold border-2 border-green-300 transition">
             <i class="fa-solid fa-camera mr-1"></i> CAPTURE
           </button>
-          <button type="button" id="retakeBtn" onclick="retakePhoto()" class="hidden flex-1 py-3 px-4 rounded-xl font-arcade text-xs text-white bg-pink-600 hover:bg-pink-500 font-bold border-2 border-pink-400 shadow-[0_0_15px_#ff0099] transition">
+          <button type="button" id="retakeBtn" onclick="retakePhoto()" class="hidden flex-1 py-3 px-4 rounded-xl font-arcade text-xs text-white bg-pink-600 hover:bg-pink-500 font-bold border-2 border-pink-400 transition">
             <i class="fa-solid fa-rotate-left mr-1"></i> RETAKE
           </button>
         </div>
       </div>
 
-      <!-- LATEST ASSIGNED RAFFLE & TABLE DISPLAY -->
-      <div class="retro-box p-6 text-center grid grid-cols-2 gap-4 items-center">
+      <div class="panel-cyan p-6 text-center grid grid-cols-2 gap-4 items-center">
         <div class="border-r border-cyan-500/30 pr-2">
-          <h4 class="text-[10px] md:text-xs font-arcade text-yellow-400 tracking-wider uppercase mb-1">RAFFLE NUMBER</h4>
-          <div id="latestRaffleDisplay" class="text-3xl md:text-5xl font-black font-arcade neon-text-gold py-2">
-            #---
-          </div>
+          <h3 class="text-[10px] md:text-xs font-arcade text-yellow-400 uppercase mb-1">RAFFLE NUMBER</h3>
+          <div id="latestRaffleDisplay" class="text-3xl md:text-5xl font-black font-arcade glow-gold py-2">#---</div>
           <p class="text-[11px] text-cyan-300 font-synth">Range: #001 to #250</p>
         </div>
         <div class="pl-2">
-          <h4 class="text-[10px] md:text-xs font-arcade text-cyan-400 tracking-wider uppercase mb-1">TABLE ASSIGNMENT</h4>
-          <div id="latestTableDisplay" class="text-2xl md:text-4xl font-black font-arcade neon-text-blue py-2">
-            ---
-          </div>
+          <h3 class="text-[10px] md:text-xs font-arcade text-cyan-400 uppercase mb-1">TABLE ASSIGNMENT</h3>
+          <div id="latestTableDisplay" class="text-2xl md:text-4xl font-black font-arcade glow-cyan py-2">---</div>
           <p class="text-[11px] text-pink-300 font-synth">From Seating Plan</p>
         </div>
       </div>
     </section>
-
   </main>
 
   <!-- SUCCESS MODAL -->
-  <div id="successModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 modal-backdrop">
-    <div class="retro-box-pink max-w-md w-full p-6 text-center relative border-2 border-green-400 shadow-[0_0_30px_rgba(0,255,0,0.5)]">
-      <div class="text-4xl mb-2">🎉</div>
-      <h2 class="text-xl font-black font-arcade text-green-400 mb-1">REGISTRATION COMPLETE!</h2>
-      <p class="text-xs text-cyan-200 font-righteous mb-4">Thank you for registering for the Christmas Party 2026!</p>
+  <div id="successModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 backdrop-blur-dark">
+    <div class="panel-pink max-w-md w-full p-6 text-center border-2 border-green-400">
+      <div class="text-3xl mb-1">🎉</div>
+      <h2 class="text-lg font-arcade text-green-400 mb-1">REGISTRATION COMPLETE!</h2>
+      <p class="text-xs text-cyan-200 mb-4">Official Raffle & Seating Pass</p>
 
-      <div id="certificateCard" class="bg-gradient-to-b from-purple-950 to-indigo-950 p-5 rounded-xl border-2 border-dashed border-yellow-400 shadow-inner my-4 text-center relative overflow-hidden">
+      <div class="bg-gradient-to-b from-purple-950 to-indigo-950 p-5 rounded-xl border-2 border-dashed border-yellow-400 my-3 text-center">
         <div class="text-xs font-arcade text-pink-400 mb-1">MERRY CHRISTMAS 2026</div>
-        <h3 class="text-sm font-righteous text-cyan-300 uppercase tracking-wider">OFFICIAL RAFFLE & SEATING PASS</h3>
-        
-        <div class="w-20 h-20 mx-auto my-3 rounded-full border-2 border-yellow-400 overflow-hidden shadow-[0_0_10px_#ffd700]">
+        <div class="text-sm text-cyan-300 uppercase tracking-wider">OFFICIAL RAFFLE & SEATING PASS</div>
+
+        <div class="w-20 h-20 mx-auto my-3 rounded-full border-2 border-yellow-400 overflow-hidden">
           <img id="certAttendeePhoto" src="" alt="Attendee" class="w-full h-full object-cover">
         </div>
 
-        <p id="certAttendeeName" class="text-base font-bold text-white font-righteous mb-1">ATTENDEE NAME</p>
+        <p id="certAttendeeName" class="text-base font-bold text-white mb-1">ATTENDEE NAME</p>
         <p id="certAttendeeDept" class="text-xs text-cyan-200 font-synth mb-3">DEPARTMENT</p>
 
         <div class="grid grid-cols-2 gap-2 mb-3">
           <div class="bg-black/60 py-2 px-3 rounded-lg border border-yellow-400/60">
             <span class="text-[10px] text-gray-300 font-synth block">RAFFLE #</span>
-            <span id="certRaffleNumber" class="text-2xl font-black font-arcade neon-text-gold">#127</span>
+            <span id="certRaffleNumber" class="text-2xl font-arcade glow-gold">#000</span>
           </div>
           <div class="bg-black/60 py-2 px-3 rounded-lg border border-cyan-400/60">
             <span class="text-[10px] text-gray-300 font-synth block">SEATING</span>
-            <span id="certTableNumber" class="text-lg font-black font-arcade neon-text-blue">Table 04</span>
+            <span id="certTableNumber" class="text-lg font-arcade glow-cyan">Table 01</span>
           </div>
         </div>
 
-        <p class="text-xs font-righteous text-yellow-300 italic">✨ Good Luck for the Raffle! ✨</p>
+        <p class="text-xs text-yellow-300 italic">✨ Good Luck for the Raffle! ✨</p>
       </div>
 
-      <div class="text-xs font-synth text-green-400 font-bold mb-4 flex items-center justify-center gap-1">
-        <i class="fa-solid fa-circle-check"></i> Official Pass Saved to Google Drive
+      <div class="text-xs font-synth text-green-400 font-bold mb-4">
+        <i class="fa-solid fa-circle-check"></i> Saved to Google Drive & Attendance Sheet
       </div>
 
       <div class="flex flex-col gap-2">
-        <button onclick="downloadConfirmationCard()" class="w-full py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-black font-arcade text-xs font-bold border-2 border-cyan-200 shadow-[0_0_15px_#00ffff] transition">
-          <i class="fa-solid fa-download mr-1"></i> DOWNLOAD CONFIRMATION
+        <button onclick="downloadConfirmationCard()" class="w-full py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-black font-arcade text-xs font-bold transition">
+          <i class="fa-solid fa-download mr-1"></i> DOWNLOAD PASS
         </button>
-        <button onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-arcade text-xs font-bold border-2 border-red-400 shadow-[0_0_15px_#ff0000] transition">
+        <button onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-arcade text-xs font-bold transition">
           CLOSE
         </button>
       </div>
@@ -422,8 +274,8 @@
   </div>
 
   <!-- ADMIN DASHBOARD MODAL -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 modal-backdrop">
-    <div class="retro-box max-w-2xl w-full p-6 relative border-2 border-yellow-400 shadow-[0_0_30px_rgba(255,215,0,0.4)] max-h-[90vh] overflow-y-auto">
+  <div id="adminModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 backdrop-blur-dark">
+    <div class="panel-cyan max-w-2xl w-full p-6 border-2 border-yellow-400 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-yellow-400/40 pb-3 mb-4 gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="text-base sm:text-lg font-arcade text-yellow-400 flex items-center gap-2">
@@ -432,7 +284,7 @@
           <span id="liveSyncBadge" class="text-[10px] font-arcade text-green-400 animate-pulse">● LIVE (AUTO-REFRESH)</span>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="syncFromGoogleSheets()" class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/40 border border-cyan-400 text-cyan-300 font-synth text-[11px] transition">
+          <button onclick="syncFromGoogleSheets()" class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/40 border border-cyan-400 text-cyan-300 font-synth text-[11px]">
             <i class="fa-solid fa-rotate"></i> REFRESH
           </button>
           <button onclick="toggleAdminModal(false)" class="text-gray-400 hover:text-white font-bold text-xl">
@@ -461,17 +313,17 @@
       </div>
 
       <div class="flex flex-wrap gap-3 mb-6">
-        <button onclick="exportData('csv')" class="flex-1 py-2.5 px-4 rounded-lg bg-green-600 hover:bg-green-500 text-white font-synth text-xs font-bold border border-green-400 flex items-center justify-center gap-2">
-          <i class="fa-solid fa-file-csv text-base"></i> EXPORT CSV
+        <button onclick="exportData('csv')" class="flex-1 py-2.5 px-4 rounded-lg bg-green-600 hover:bg-green-500 text-white font-synth text-xs font-bold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-file-csv"></i> EXPORT CSV
         </button>
-        <button onclick="exportData('excel')" class="flex-1 py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-synth text-xs font-bold border border-emerald-400 flex items-center justify-center gap-2">
-          <i class="fa-solid fa-file-excel text-base"></i> EXPORT EXCEL
+        <button onclick="exportData('excel')" class="flex-1 py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-synth text-xs font-bold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-file-excel"></i> EXPORT EXCEL
         </button>
-        <button onclick="printAttendanceList()" class="flex-1 py-2.5 px-4 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-synth text-xs font-bold border border-cyan-400 flex items-center justify-center gap-2">
-          <i class="fa-solid fa-print text-base"></i> PRINT LIST
+        <button onclick="printAttendanceList()" class="flex-1 py-2.5 px-4 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-synth text-xs font-bold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-print"></i> PRINT LIST
         </button>
-        <button onclick="confirmClearAllData()" class="flex-1 py-2.5 px-4 rounded-lg bg-red-600 hover:bg-red-500 text-white font-synth text-xs font-bold border border-red-400 flex items-center justify-center gap-2">
-          <i class="fa-solid fa-trash-can text-base"></i> CLEAR ALL DATA
+        <button onclick="confirmClearAllData()" class="flex-1 py-2.5 px-4 rounded-lg bg-red-600 hover:bg-red-500 text-white font-synth text-xs font-bold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-trash-can"></i> CLEAR ALL DATA
         </button>
       </div>
 
@@ -489,7 +341,7 @@
           </thead>
           <tbody id="adminTableBody" class="divide-y divide-gray-800">
             <tr>
-              <td colspan="5" class="p-4 text-center text-gray-500 font-synth">No registrations yet in session.</td>
+              <td colspan="5" class="p-4 text-center text-gray-500 font-synth">No registrations yet.</td>
             </tr>
           </tbody>
         </table>
@@ -502,10 +354,9 @@
   </footer>
 
   <script>
-    // Your Gmail Google Apps Script Web App URL
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxoW6Q3uBkgKE1Q5T3gPUrF4f5mvnm6OsS3En-5N8xIdP3n2AnsyhKRJJIN8QMIfhCN/exec';
-
     const MAX_SLOTS = 250;
+
     let registeredAttendees = [];
     let seatingPlanList = [];
     let capturedPhotoBase64 = null;
@@ -523,7 +374,6 @@
     const cameraFallback = document.getElementById('cameraFallback');
     const photoWarning = document.getElementById('photoWarning');
 
-    // Sync records and SeatingPlan from Google Sheets API (with overlap lock)
     async function syncFromGoogleSheets() {
       if (isSyncing) return;
       isSyncing = true;
@@ -559,7 +409,6 @@
     }
 
     function sanitizeInput(el) {
-      // Automatically omit special characters as user types
       el.value = el.value.replace(/[^a-zA-Z0-9\s]/g, '');
       checkLiveTableAssignment();
     }
@@ -602,16 +451,16 @@
     });
 
     function createSnowflakes() {
-      const container = document.getElementById('snow-container');
-      const flakeChars = ['❄', '❅', '❆', '•'];
-      for (let i = 0; i < 30; i++) {
+      const container = document.getElementById('snowLayer');
+      const chars = ['❄', '❅', '❆', '•'];
+      for (let i = 0; i < 24; i++) {
         const flake = document.createElement('div');
-        flake.className = 'snowflake';
-        flake.innerHTML = flakeChars[Math.floor(Math.random() * flakeChars.length)];
+        flake.className = 'snow-dot';
+        flake.textContent = chars[Math.floor(Math.random() * chars.length)];
         flake.style.left = Math.random() * 100 + 'vw';
-        flake.style.animationDuration = (Math.random() * 5 + 5) + 's';
+        flake.style.animationDuration = (Math.random() * 6 + 6) + 's';
         flake.style.animationDelay = (Math.random() * 5) + 's';
-        flake.style.fontSize = (Math.random() * 12 + 10) + 'px';
+        flake.style.fontSize = (Math.random() * 10 + 10) + 'px';
         container.appendChild(flake);
       }
     }
@@ -619,20 +468,22 @@
     async function initCamera() {
       try {
         cameraStatus.textContent = 'CONNECTING...';
-        cameraStatus.className = 'text-xs font-arcade text-yellow-400';
+        cameraStatus.className = 'text-[10px] font-arcade text-yellow-400';
         cameraFallback.classList.add('hidden');
         webcamEl.classList.remove('hidden');
 
-        videoStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        videoStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user' },
+          audio: false
+        });
         webcamEl.srcObject = videoStream;
         await webcamEl.play();
 
         cameraStatus.textContent = '● LIVE';
-        cameraStatus.className = 'text-xs font-arcade text-green-400 animate-pulse';
+        cameraStatus.className = 'text-[10px] font-arcade text-green-400 animate-pulse';
       } catch (err) {
-        console.warn('Webcam stream error:', err);
         cameraStatus.textContent = 'OFFLINE';
-        cameraStatus.className = 'text-xs font-arcade text-pink-500';
+        cameraStatus.className = 'text-[10px] font-arcade text-pink-500';
         webcamEl.classList.add('hidden');
         cameraFallback.classList.remove('hidden');
         document.getElementById('cameraErrorText').textContent = 'Camera error: ' + err.message;
@@ -646,11 +497,12 @@
       }
 
       const ctx = canvasEl.getContext('2d');
-      canvasEl.width = 400;
-      canvasEl.height = 300;
-      ctx.drawImage(webcamEl, 0, 0, 400, 300);
+      canvasEl.width = 320;
+      canvasEl.height = 240;
+      ctx.drawImage(webcamEl, 0, 0, 320, 240);
 
-      capturedPhotoBase64 = canvasEl.toDataURL('image/jpeg', 0.65);
+      // Compact JPEG keeps single-POST payload reliable on iPhone Safari
+      capturedPhotoBase64 = canvasEl.toDataURL('image/jpeg', 0.5);
 
       webcamEl.classList.add('hidden');
       canvasEl.classList.remove('hidden');
@@ -659,7 +511,7 @@
 
       submitBtn.disabled = false;
       photoWarning.className = 'p-3 rounded-lg bg-green-950/40 border border-green-500/50 text-green-300 text-xs flex items-center gap-2';
-      photoWarning.innerHTML = '<i class="fa-solid fa-circle-check text-lg text-green-400"></i> Photo captured! Ready to submit.';
+      photoWarning.innerHTML = '<i class="fa-solid fa-circle-check text-base text-green-400"></i> Photo captured! Ready to submit.';
     }
 
     function retakePhoto() {
@@ -670,29 +522,31 @@
       captureBtn.classList.remove('hidden');
 
       submitBtn.disabled = true;
-      photoWarning.className = 'p-3 rounded-lg bg-pink-950/40 border border-pink-500/50 text-pink-300 text-xs flex items-center gap-2';
-      photoWarning.innerHTML = '<i class="fa-solid fa-camera-retro text-lg text-pink-400"></i> Attendee photo capture required on right panel before registering!';
+      photoWarning.className = 'p-3 rounded-lg bg-pink-950/50 border border-pink-500/50 text-pink-300 text-xs flex items-center gap-2';
+      photoWarning.innerHTML = '<i class="fa-solid fa-camera-retro text-base text-pink-400"></i> Capture attendee photo on the camera panel before registering.';
     }
 
     function useAvatarFallback() {
       const canvas = document.createElement('canvas');
-      canvas.width = 300;
-      canvas.height = 300;
+      canvas.width = 240;
+      canvas.height = 240;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#160a29';
-      ctx.fillRect(0, 0, 300, 300);
+      ctx.fillRect(0, 0, 240, 240);
       ctx.fillStyle = '#ff0099';
-      ctx.font = 'bold 30px Righteous';
+      ctx.font = 'bold 24px Righteous';
       ctx.textAlign = 'center';
-      ctx.fillText('🎄 MERRY 🎄', 150, 120);
+      ctx.fillText('🎄 MERRY 🎄', 120, 95);
       ctx.fillStyle = '#00ffff';
-      ctx.fillText('CHRISTMAS', 150, 160);
+      ctx.fillText('CHRISTMAS', 120, 130);
       ctx.fillStyle = '#ffd700';
-      ctx.fillText('2026', 150, 200);
+      ctx.fillText('2026', 120, 165);
 
-      capturedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.65);
-      canvasEl.getContext('2d').drawImage(canvas, 0, 0, canvasEl.width, canvasEl.height);
-      
+      capturedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.55);
+      canvasEl.width = 240;
+      canvasEl.height = 240;
+      canvasEl.getContext('2d').drawImage(canvas, 0, 0);
+
       webcamEl.classList.add('hidden');
       cameraFallback.classList.add('hidden');
       canvasEl.classList.remove('hidden');
@@ -700,10 +554,9 @@
       retakeBtn.classList.remove('hidden');
 
       submitBtn.disabled = false;
-      photoWarning.innerHTML = '<i class="fa-solid fa-circle-check text-lg text-green-400"></i> Avatar photo set! Ready to submit.';
+      photoWarning.innerHTML = '<i class="fa-solid fa-circle-check text-base text-green-400"></i> Avatar photo set! Ready to submit.';
     }
 
-    // Build the Official Raffle & Seating Pass card image (Promise-based for mobile reliability)
     function buildOfficialPassCanvas(item) {
       return new Promise((resolve) => {
         const certCanvas = document.createElement('canvas');
@@ -757,7 +610,6 @@
           ctx.font = '13px Orbitron, sans-serif';
           ctx.fillText(`${item.department} • ${item.businessUnit}`, 250, 234);
 
-          // Left Box: RAFFLE #
           ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
           ctx.fillRect(28, 252, 212, 74);
           ctx.strokeStyle = 'rgba(255, 215, 0, 0.7)';
@@ -772,7 +624,6 @@
           ctx.font = 'bold 28px Orbitron, sans-serif';
           ctx.fillText(`#${item.raffleNo}`, 134, 310);
 
-          // Right Box: SEATING
           ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
           ctx.fillRect(260, 252, 212, 74);
           ctx.strokeStyle = 'rgba(0, 255, 255, 0.7)';
@@ -797,25 +648,6 @@
       });
     }
 
-    // Await upload completion BEFORE downloading or resetting form so mobile Safari/Chrome doesn't abort it
-    async function uploadPassToGoogleDrive(item, certCanvas) {
-      const cardJpegBase64 = certCanvas.toDataURL('image/jpeg', 0.6);
-      const response = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        mode: 'cors',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'uploadCard',
-          raffleNo: item.raffleNo,
-          firstName: item.firstName,
-          lastName: item.lastName,
-          cardImageData: cardJpegBase64
-        })
-      });
-      return await response.json();
-    }
-
     async function handleFormSubmit(e) {
       e.preventDefault();
 
@@ -826,7 +658,7 @@
       const address = cleanNameStr(document.getElementById('address').value);
 
       if (!capturedPhotoBase64) {
-        showCustomAlert("Please capture an attendee photo before registering!");
+        showCustomAlert('Please capture an attendee photo before registering!');
         return;
       }
 
@@ -836,7 +668,7 @@
       );
 
       if (isDuplicate) {
-        showCustomAlert("You are already registered. Do not create another raffle number.");
+        showCustomAlert('You are already registered. Do not create another raffle number.');
         return;
       }
 
@@ -853,23 +685,22 @@
       };
 
       submitBtn.disabled = true;
-      submitBtn.textContent = "1/2 ASSIGNING RAFFLE...";
+      submitBtn.textContent = 'SAVING TO CLOUD...';
 
       try {
-        // Send details first to assign unique Raffle # and Table # (raw webcam image is not uploaded)
-        const payloadToServer = { ...registrationData, photoData: '' };
-
+        // Single POST sends details + photo together (reliable on iPhone Safari & Android)
         const response = await fetch(SCRIPT_URL, {
           method: 'POST',
           mode: 'cors',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payloadToServer)
+          body: JSON.stringify(registrationData)
         });
         const res = await response.json();
 
+        submitBtn.textContent = 'REGISTER FOR RAFFLE';
+
         if (!res.success) {
-          submitBtn.textContent = "REGISTER FOR RAFFLE";
           showCustomAlert(res.message);
           submitBtn.disabled = false;
           syncFromGoogleSheets();
@@ -878,16 +709,7 @@
 
         registrationData.raffleNo = res.raffleNo;
         registrationData.tableNo = res.tableNo || 'Walk-In';
-
-        // Build Official Pass and AWAIT Drive upload while mobile browser tab is still active
-        submitBtn.textContent = "2/2 SAVING PASS TO DRIVE...";
-        const certCanvas = await buildOfficialPassCanvas(registrationData);
-        const uploadRes = await uploadPassToGoogleDrive(registrationData, certCanvas);
-        if (uploadRes && uploadRes.photoUrl) {
-          registrationData.photoUrl = uploadRes.photoUrl;
-        }
-
-        submitBtn.textContent = "REGISTER FOR RAFFLE";
+        registrationData.photoUrl = res.photoUrl || '';
 
         registeredAttendees.push(registrationData);
         lastRegisteredItem = registrationData;
@@ -895,11 +717,11 @@
         document.getElementById('latestRaffleDisplay').textContent = '#' + registrationData.raffleNo;
         document.getElementById('latestTableDisplay').textContent = registrationData.tableNo;
 
-        launchConfetti();
+        confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
         showSuccessModal(registrationData);
         updateAdminStats();
 
-        // Trigger local download AFTER cloud save has succeeded
+        const certCanvas = await buildOfficialPassCanvas(registrationData);
         const link = document.createElement('a');
         link.download = `ChristmasParty2026_Pass_${registrationData.raffleNo}_${registrationData.tableNo.replace(/\s+/g, '')}.png`;
         link.href = certCanvas.toDataURL('image/png');
@@ -910,15 +732,14 @@
         retakePhoto();
 
       } catch (err) {
-        console.error('Fetch Error Details:', err);
-        submitBtn.textContent = "REGISTER FOR RAFFLE";
+        submitBtn.textContent = 'REGISTER FOR RAFFLE';
         submitBtn.disabled = false;
-        showCustomAlert("Cloud Save Error: " + err.message);
+        showCustomAlert('Cloud Save Error: ' + err.message);
       }
     }
 
     async function confirmClearAllData() {
-      const pwd = prompt("Enter Admin Password (2026) to permanently clear ALL registrations and passes:");
+      const pwd = prompt('Enter Admin Password to permanently clear ALL registrations and photos:');
       if (!pwd) return;
 
       try {
@@ -939,27 +760,18 @@
         document.getElementById('latestRaffleDisplay').textContent = '#---';
         document.getElementById('latestTableDisplay').textContent = '---';
         updateAdminStats();
-        showCustomAlert("All test data and passes cleared!");
+        showCustomAlert('All test data and photos cleared!');
       } catch (err) {
-        showCustomAlert("Clear Error: " + err.message);
+        showCustomAlert('Clear Error: ' + err.message);
       }
     }
 
     function showCustomAlert(msg) {
       const alertDiv = document.createElement('div');
-      alertDiv.className = 'fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-red-950 border-2 border-red-500 text-white font-righteous px-6 py-3 rounded-xl shadow-[0_0_20px_#ff0000] text-sm flex items-center gap-2';
+      alertDiv.className = 'fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-red-950 border-2 border-red-500 text-white px-6 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2';
       alertDiv.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-yellow-400"></i> ${msg}`;
       document.body.appendChild(alertDiv);
       setTimeout(() => alertDiv.remove(), 3500);
-    }
-
-    function launchConfetti() {
-      confetti({
-        particleCount: 120,
-        spread: 80,
-        origin: { y: 0.6 },
-        colors: ['#ff0099', '#00ffff', '#00ff00', '#ffd700', '#ff0000']
-      });
     }
 
     function showSuccessModal(data) {
@@ -1014,7 +826,7 @@
 
       const tbody = document.getElementById('adminTableBody');
       if (registeredAttendees.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-500 font-synth">No registrations yet in session.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-500 font-synth">No registrations yet.</td></tr>`;
         return;
       }
 
@@ -1031,11 +843,11 @@
 
     function exportData(type) {
       if (registeredAttendees.length === 0) {
-        showCustomAlert("No registration data available to export!");
+        showCustomAlert('No registration data available to export!');
         return;
       }
 
-      let content = "Raffle No,Table No,First Name,Last Name,Department,Business Unit,Address,Timestamp\n";
+      let content = 'Raffle No,Table No,First Name,Last Name,Department,Business Unit,Address,Timestamp\n';
       registeredAttendees.forEach(item => {
         content += `"${item.raffleNo}","${item.tableNo || 'Walk-In'}","${item.firstName}","${item.lastName}","${item.department}","${item.businessUnit}","${item.address}","${item.timestamp}"\n`;
       });
@@ -1052,7 +864,7 @@
 
     function printAttendanceList() {
       if (registeredAttendees.length === 0) {
-        showCustomAlert("No registration data to print!");
+        showCustomAlert('No registration data to print!');
         return;
       }
 
